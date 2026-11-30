@@ -1,4 +1,5 @@
 .compare-board { container-type: inline-size; }
+.market-heading .section-head > .btn-primary { color: var(--color-on-primary); }
 .compare-toolbar { margin-block-end: .75rem; }
 .compare-scroll-hint { display: none; margin: 0 0 .75rem; color: var(--color-muted-foreground); font-size: .875rem; }
 .compare-wrap {
@@ -19,7 +20,8 @@
   overflow-wrap: anywhere;
   font-variant-numeric: tabular-nums;
 }
-.compare-board-full .compare-table { min-inline-size: 27rem; }
+.compare-board-pair .compare-table { min-inline-size: 23rem; }
+.compare-board-full .compare-table { min-inline-size: 31rem; }
 .compare-table :is(th, td) { padding: .65rem var(--compare-cell-pad); vertical-align: middle; }
 .compare-table :is(thead th:first-child, th[scope="row"]) {
   position: sticky;
@@ -35,33 +37,33 @@
 .compare-table .compare-relevant th { color: var(--color-primary-text); }
 .compare-table .compare-relevant td { background: var(--color-primary-ghost); }
 .compare-table tbody tr:last-child :is(td, th) { border-block-end: 0; }
-.compare-table .compare-group th {
-  background: var(--market-green);
-  color: var(--market-on-canopy);
-}
+.compare-table .compare-group th { background: var(--color-primary); color: var(--color-on-primary); }
 .compare-group span { position: sticky; inset-inline-start: var(--compare-cell-pad); display: inline-block; }
-.compare-product { display: grid; justify-items: center; gap: .5rem; text-align: center; }
-.compare-thumb {
-  inline-size: min(100%, 6rem);
-  block-size: auto;
-  aspect-ratio: 1;
-  object-fit: contain;
-  padding: .25rem;
-  border-radius: var(--radius);
-  background: var(--market-photo);
+.compare-product { display: grid; justify-items: center; gap: .5rem; text-align: center; color: var(--color-foreground); }
+.compare-media {
+  position: relative; isolation: isolate; inline-size: min(100%, 10rem); aspect-ratio: 4 / 3;
+  border-radius: var(--radius); background: var(--color-photo-stage);
 }
-.compare-price td { background: var(--market-ticket); }
-.compare-price strong, .compare-money { white-space: nowrap; }
+.compare-media img {
+  position: absolute; inset: 0; inline-size: 100%; block-size: 100%; padding: .5rem;
+  border-radius: inherit; object-fit: contain; mix-blend-mode: multiply;
+}
+.compare-media img[src$="/wh-ch720n.png"] { object-fit: cover; padding: 0; }
+.compare-variant { display: block; margin-block-start: .35rem; text-align: center; color: var(--color-muted-foreground); font-weight: 400; }
+.compare-table .price-tag { justify-content: center; }
 .compare-actions { display: grid; gap: .4rem; }
 .compare-actions .btn { min-block-size: 2.75rem; padding: .35rem .2rem; }
 
-@container (width < calc(27rem + 2px)) {
-  .compare-scroll-hint { display: block; }
+@container (width < calc(23rem + 2px)) {
+  .compare-board-pair .compare-scroll-hint { display: block; }
+}
+@container (width < calc(31rem + 2px)) {
+  .compare-board-full .compare-scroll-hint { display: block; }
 }
 @media (max-width: 590px) {
   .compare-table { font-size: .875rem; }
   .compare-actions .btn { font-size: inherit; }
 }
 @media (max-width: 350px) {
-  .compare-price strong, .compare-money { font-size: .8125rem; }
+  .compare-table .price-amount { font-size: .875rem; }
 }

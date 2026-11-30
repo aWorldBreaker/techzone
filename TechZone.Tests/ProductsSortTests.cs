@@ -554,7 +554,7 @@ public class ProductsSortTests
 
             await SeedProductsAsync(services, new[]
             {
-                new Product { Id = 101, Ten = "Laptop thử", CategoryId = laptop.Id, BrandId = brandId, Gia = 17_000_000, TonKho = 5 },
+                new Product { Id = 101, Ten = "Laptop thử", CategoryId = laptop.Id, BrandId = brandId, Gia = 17_000_000, TonKho = 5, Specs = new ProductSpecs { Chip = "CPU thử" } },
                 new Product { Id = 102, Ten = "Tablet thử", CategoryId = tablet.Id, BrandId = brandId, Gia = 11_000_000, TonKho = 5 },
                 new Product { Id = 103, Ten = "Tai nghe thử", CategoryId = taiNgheId, BrandId = brandId, Gia = 800_000, TonKho = 5 }
             });
@@ -571,12 +571,15 @@ public class ProductsSortTests
             });
             Assert.Equal(new[] { 102, 101 }, theoNhuCau.KetQua.Select(p => p.Id));
             Assert.Equal(14_000_000m, theoNhuCau.GiaHieuDung[101]);
+            Assert.Equal("CPU thử", Assert.Single(theoNhuCau.Chips));
+            Assert.Equal(2, theoNhuCau.DanhMuc.Count);
 
             var theoHaiLoc = await GoiIndexModelAsync(services, new ProductFilterViewModel
             {
                 NhuCau = "lam-viec", CategoryId = tablet.Id
             });
             Assert.Equal(102, Assert.Single(theoHaiLoc.KetQua).Id);
+            Assert.Empty(theoHaiLoc.Chips);
 
             var khoaKhongHopLe = await GoiIndexModelAsync(services, new ProductFilterViewModel
             {

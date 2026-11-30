@@ -1,5 +1,6 @@
 @model TechZone.Models.ProductFilterViewModel
 @using Microsoft.AspNetCore.Mvc.ViewFeatures
+@using TechZone.Services
 @{
     ViewData["Title"] = "Danh mục sản phẩm";
     var need = ProductNeed.Find(Model.NhuCau);
@@ -31,11 +32,17 @@
         .ToDictionary(filter => filter.Key, filter => filter.Value);
     var resultRoute = new Dictionary<string, string>(filters);
     if (Model.Trang > 1) resultRoute["Trang"] = Model.Trang.ToString();
+    var catalogUrl = Url.Action("Index", "Products", resultRoute) + "#catalog-results";
+    var compareCategoryId = ViewData["CompareCategoryId"] as int?;
+    var compareCount = ViewData["CompareCount"] as int? ?? 0;
+    var compareLabel = compareCategoryId.HasValue
+        ? $"{compareCount} / {CompareSelection.Limit} đã chọn"
+        : compareCount > 0 ? $"{compareCount} danh mục có lựa chọn" : "Chưa chọn sản phẩm";
     var cardData = new ViewDataDictionary(ViewData)
     {
         ["ProductCardPrices"] = Model.GiaHieuDung,
         ["ProductCardNeed"] = need,
-        ["CompareReturnUrl"] = Url.Action("Index", "Products", resultRoute) + "#catalog-results"
+        ["CompareReturnUrl"] = catalogUrl
     };
 }
 
@@ -123,6 +130,7 @@
         </template>
         @foreach (var (name, label, selected, options) in groups)
         {
+            if (!options.Any()) continue;
             <fieldset class="choice-fieldset">
                 <legend>@label</legend>
                 <div class="choice-row">
@@ -166,12 +174,19 @@
 
     <div class="catalog-results" id="catalog-results" tabindex="-1">
     <div class="catalog-compare">
-        @if (TempData["CatalogCompareStatus"] is string compareStatus)
-        {
-            <p role="status">@compareStatus</p>
-        }
-        <a asp-controller="Compare" asp-action="Index" asp-route-NhuCau="@need?.Key">Xem bảng so sánh</a>
+        <p><strong>So sánh</strong> <span class="catalog-compare-count">@compareLabel</span></p>
+        <a asp-controller="Compare" asp-action="Index" asp-route-NhuCau="@need?.Key" asp-route-catalogUrl="@catalogUrl"
+           asp-route-categoryId="@compareCategoryId"
+           class="btn btn-secondary">Xem bảng so sánh</a>
     </div>
+    @if (TempData["CatalogCompareError"] is string compareError)
+    {
+        <p class="alert alert-warning" role="alert">@compareError</p>
+    }
+    @if (TempData["CatalogCompareStatus"] is string compareStatus)
+    {
+        <p class="alert alert-success" role="status">@compareStatus</p>
+    }
     @* 3 thông báo riêng, không dùng chung một câu:
        (a) trang vượt giới hạn — controller clamp về trang cuối nên trang cuối
            LUÔN có SP, nhánh này nằm ở khối else bên dưới (khi còn kết quả),

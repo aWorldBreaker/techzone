@@ -1,6 +1,7 @@
 @model TechZone.Models.Product
 @{
     ViewData["Title"] = Model.Ten;
+    ViewData["CompareCategoryId"] = Model.CategoryId;
     var tuongTu = (List<TechZone.Models.Product>)ViewBag.TuongTu;
     var combo = (TechZone.Models.Product?)ViewBag.Combo;
     var recentlyViewed = (List<TechZone.Models.Product>)ViewBag.RecentlyViewed;
@@ -23,7 +24,9 @@
     // bang TinhGiaAsync, xem ProductsController.Details); view chi doc
     // de gan data-gia cho option, khong tu tinh gia.
     var giaTheoVariant = ViewBag.GiaTheoVariant as Dictionary<int, TechZone.Services.GiaApDungResult>;
-    var firstVariant = Model.Variants.FirstOrDefault();
+    var firstVariant = int.TryParse(Context.Request.Query["variantId"], out var selectedVariantId)
+        ? Model.Variants.FirstOrDefault(v => v.Id == selectedVariantId) ?? Model.Variants.FirstOrDefault()
+        : Model.Variants.FirstOrDefault();
     if (firstVariant is not null &&
         giaTheoVariant?.TryGetValue(firstVariant.Id, out var giaBanDau) == true)
     {
@@ -236,7 +239,7 @@
                                data-gia/data-gia-goc de JS cap nhat gia hien thi
                                ngay khi doi select (khong reload, khong doi
                                logic server khi them gio/thanh toan). *@
-                            <option value="@v.Id"
+                            <option value="@v.Id" selected="@(v.Id == firstVariant?.Id)"
                                 data-memory="@DisplayMemory(v)"
                                 data-gia="@(giaVariant?.DonGia.ToString("F0", System.Globalization.CultureInfo.InvariantCulture))"
                                 data-gia-goc="@(giaVariant?.GiaGoc.ToString("F0", System.Globalization.CultureInfo.InvariantCulture))"
@@ -269,10 +272,8 @@
         </ul>
         <partial name="_InstallmentBadge" model="giaHienThi" />
         <div class="detail-actions">
-            <form asp-controller="Compare" asp-action="Add" asp-route-NhuCau="@need?.Key" method="post">
-                <input type="hidden" name="productId" value="@Model.Id" />
-                <button type="submit" class="btn btn-secondary" aria-label="So sánh @Model.Ten">So sánh</button>
-            </form>
+            <button type="submit" form="detail-add-form" asp-controller="Compare" asp-action="Add" asp-route-NhuCau="@need?.Key"
+                    formnovalidate class="btn btn-secondary" aria-label="So sánh @Model.Ten">@(firstVariant is null ? "So sánh" : "So sánh phiên bản")</button>
             @if (daYeuThich)
             {
                 <form asp-controller="Wishlist" asp-action="Remove" method="post" class="wishlist-form">

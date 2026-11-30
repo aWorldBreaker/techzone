@@ -115,4 +115,4 @@
 .market-receipt .total { border-block-start-style: dashed; }
 .market-receipt .total > :last-child { font-size: 1.25rem; }
 html:has(.site-header) { --sticky-offset: calc(var(--site-header-height, 7rem) + .75rem); }
-html[data-theme="light"] :is(.category-image img, .rank-thumb img, .cart-item img, .order-lines img, .receipt-items img, .gallery-stage #product-image) { mix-blend-mode: multiply; }
+html[data-theme="light"] :is(.category-image img, .cart-item img, .order-lines img, .receipt-items img, .gallery-stage #product-image) { mix-blend-mode: multiply; }

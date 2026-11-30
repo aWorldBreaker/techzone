@@ -1,5 +1,6 @@
 @{
     var nhuCau = ProductNeed.Find(Context.Request.Query["NhuCau"].ToString())?.Key;
+    var compareCategoryId = ViewData["CompareCategoryId"] as int?;
 }
 <!DOCTYPE html>
 <html lang="vi">
@@ -43,7 +44,7 @@
             </form>
             <nav class="header-actions" aria-label="Tài khoản và giỏ hàng">
                 <a asp-controller="Products" asp-action="Index">Sản phẩm</a>
-                <a asp-controller="Compare" asp-action="Index" asp-route-NhuCau="@nhuCau">So sánh</a>
+                <a asp-controller="Compare" asp-action="Index" asp-route-NhuCau="@nhuCau" asp-route-categoryId="@compareCategoryId">So sánh</a>
                 @await Component.InvokeAsync("GioHangBadge")
                 <a asp-controller="Wishlist" asp-action="Index">Yêu thích</a>
                 <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Chuyển sang giao diện tối" title="Chuyển sáng/tối"><partial name="_ThemeIcon" /></button>
@@ -76,7 +77,7 @@
         <div id="mobile-menu" class="mobile-menu" hidden>
             <div class="mobile-menu-group">Điều hướng</div>
             <a asp-controller="Products" asp-action="Index">Sản phẩm</a>
-            <a asp-controller="Compare" asp-action="Index" asp-route-NhuCau="@nhuCau">So sánh</a>
+            <a asp-controller="Compare" asp-action="Index" asp-route-NhuCau="@nhuCau" asp-route-categoryId="@compareCategoryId">So sánh</a>
             <a asp-controller="Cart" asp-action="Index">Giỏ hàng</a>
             <a asp-controller="Wishlist" asp-action="Index">Yêu thích</a>
             @if (User.Identity?.IsAuthenticated == true)

@@ -37,4 +37,22 @@ public class ProductSpecs
 
     [MaxLength(200)]
     public string? ThongSoKhac { get; set; }
+
+    public static (IReadOnlyDictionary<string, string> Fields, string? Notes) ComparisonDetails(string? description)
+    {
+        var fields = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        var notes = new List<string>();
+        foreach (var part in description?.Split(", ", StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries) ?? [])
+        {
+            var split = part.IndexOf(':');
+            if (split > 0)
+            {
+                var label = part[..split].Trim();
+                var value = part[(split + 1)..].Trim();
+                if (label.Length > 0 && value.Length > 0 && fields.TryAdd(label, value)) continue;
+            }
+            notes.Add(part);
+        }
+        return (fields, notes.Count == 0 ? null : string.Join(", ", notes));
+    }
 }

@@ -93,7 +93,7 @@ public class MigrationTests
             using (var scope = services.CreateScope())
                 await SeedData.InitializeAsync(scope.ServiceProvider);
 
-            Assert.Equal(13, CountRows(db, "Products"));
+            Assert.Equal(15, CountRows(db, "Products"));
             Assert.Equal(3, CountRows(db, "Orders"));
             Assert.Equal(337, SumColumn(db, "PointTransactions", "Diem"));
             Assert.Equal(8, CountRows(db, "Categories"));
@@ -104,7 +104,7 @@ public class MigrationTests
             // Seed chay lai lan 2: guard tung nhom -> khong nhan doi du lieu.
             using (var scope = services.CreateScope())
                 await SeedData.InitializeAsync(scope.ServiceProvider);
-            Assert.Equal(13, CountRows(db, "Products"));
+            Assert.Equal(15, CountRows(db, "Products"));
             Assert.Equal(3, CountRows(db, "Orders"));
             Assert.Equal(3, CountRows(db, "PointTransactions"));
             Assert.Equal(337, SumColumn(db, "PointTransactions", "Diem"));
@@ -169,7 +169,7 @@ public class MigrationTests
             }
             using (var scope = services.CreateScope())
                 await SeedData.InitializeAsync(scope.ServiceProvider);
-            Assert.Equal(13, CountRows(db, "Products"));
+            Assert.Equal(15, CountRows(db, "Products"));
             Assert.Equal(3, CountRows(db, "Orders"));
             Assert.Equal(337, SumColumn(db, "PointTransactions", "Diem"));
 

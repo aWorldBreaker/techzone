@@ -11,7 +11,7 @@ namespace TechZone.Data;
 /// <summary>
 /// Du lieu mau THAT: ten, gia, thong so lay theo gia ban le thuc te thang 11/2026
 /// (gia co the lech chut tuy thoi diem, nhung khong co gia vo ly kieu laptop
-/// 2.390.000d, khong lap san pham, khong bia thong so). Anh: 12/13 SP co anh that
+/// 2.390.000d, khong lap san pham, khong bia thong so). Anh: 14/15 SP co anh that
 /// da audit (Sprint 3, B-8 — xem IMAGE-AUDIT-SPRINT3.md); chi Buds 5 dung tam
 /// earbuds.jpg chua xac minh duoc model. placeholder.svg chi con la fallback trong
 /// code cho SP nao chua co anh (hien khong SP nao roi vao truong hop nay).
@@ -138,6 +138,9 @@ public static class SeedData
         // nen khop voi StockIn "nhap lo dau" tru di so luong da ban:
         // Xiaomi 25-1=24, Buds 50-1=49, TUF 12-1=11, WH-CH520 40-2=38.
         // LuotBan giu nguyen tong lich su (da bao gom so luong don mau).
+        const string ssd980 = "SSD Samsung 980 PRO 1TB NVMe";
+        const string ssd980Legacy = "NVMe PCIe 4.0, đọc 7000MB/s, ghi 5000MB/s";
+        const string ssd980Details = "Giao tiếp: PCIe 4.0 ×4 / NVMe 1.3c, Dạng ổ: M.2 2280, Đọc tuần tự: Tối đa 7.000 MB/s, Ghi tuần tự: Tối đa 5.000 MB/s, Độ bền ghi: 600 TBW";
         var products = new List<Product>
         {
             new() { Ten = "Xiaomi 15 5G", MoTa = "Flagship Xiaomi: chip Snapdragon 8 Elite, camera Leica 50MP, sạc nhanh 90W.", Gia = 15_990_000, GiaKhuyenMai = 12_990_000, CategoryId = Cat("Điện thoại").Id, BrandId = Br("Xiaomi").Id, TonKho = 24, LuotBan = 128, DanhGiaTB = 4.8, LaNoiBat = true },
@@ -150,11 +153,12 @@ public static class SeedData
             new() { Ten = "iPad Gen 10 10.9\" 64GB WiFi", MoTa = "iPad phổ thông: màn Liquid Retina 10.9 inch, chip A14, cổng USB-C.", Gia = 11_490_000, GiaKhuyenMai = 9_990_000, CategoryId = Cat("Tablet").Id, BrandId = Br("Apple").Id, TonKho = 15, LuotBan = 58, DanhGiaTB = 4.8 },
             new() { Ten = "Đồng hồ Xiaomi Watch S3", MoTa = "Smartwatch mặt tròn AMOLED 1.43 inch, GPS, pin 15 ngày.", Gia = 3_290_000, GiaKhuyenMai = 2_390_000, CategoryId = Cat("Đồng hồ").Id, BrandId = Br("Xiaomi").Id, TonKho = 35, LuotBan = 74, DanhGiaTB = 4.5 },
             new() { Ten = "Đồng hồ Huawei Watch GT 4", MoTa = "Smartwatch pin 14 ngày, theo dõi sức khỏe, GPS chính xác.", Gia = 5_500_000, GiaKhuyenMai = 4_290_000, CategoryId = Cat("Đồng hồ").Id, BrandId = Br("Huawei").Id, TonKho = 20, LuotBan = 47, DanhGiaTB = 4.6 },
-            new() { Ten = "Tai nghe True Wireless Xiaomi Buds 5", MoTa = "Tai nghe không dây chống ồn ANC, Bluetooth 5.4, pin 24 giờ kèm hộp sạc.", Gia = 1_650_000, GiaKhuyenMai = 1_190_000, CategoryId = Cat("Tai nghe").Id, BrandId = Br("Xiaomi").Id, TonKho = 49, LuotBan = 132, DanhGiaTB = 4.5 },
+            new() { Ten = "Tai nghe True Wireless Xiaomi Buds 5", MoTa = "Tai nghe không dây chống ồn ANC, Bluetooth 5.4, tối đa 39 giờ kèm hộp sạc khi tắt ANC.", Gia = 1_650_000, GiaKhuyenMai = 1_190_000, CategoryId = Cat("Tai nghe").Id, BrandId = Br("Xiaomi").Id, TonKho = 49, LuotBan = 132, DanhGiaTB = 4.5 },
             new() { Ten = "Chuột Gaming Logitech G502 HERO", MoTa = "Chuột gaming cảm biến HERO 25K DPI, 11 nút lập trình, tạ điều chỉnh.", Gia = 1_390_000, GiaKhuyenMai = 1_090_000, CategoryId = Cat("Gaming").Id, BrandId = Br("Logitech").Id, TonKho = 45, LuotBan = 88, DanhGiaTB = 4.8 },
-            new() { Ten = "SSD Samsung 980 PRO 1TB NVMe", MoTa = "SSD NVMe PCIe 4.0, đọc 7000MB/s, cho PC và PS5.", Gia = 3_190_000, GiaKhuyenMai = 2_490_000, CategoryId = Cat("Linh kiện PC").Id, BrandId = Br("Samsung").Id, TonKho = 28, LuotBan = 66, DanhGiaTB = 4.9 },
+            new() { Ten = ssd980, MoTa = "SSD NVMe PCIe 4.0, đọc 7000MB/s, cho PC và PS5.", Gia = 3_190_000, GiaKhuyenMai = 2_490_000, CategoryId = Cat("Linh kiện PC").Id, BrandId = Br("Samsung").Id, TonKho = 28, LuotBan = 66, DanhGiaTB = 4.9 },
         };
-        if (!await context.Products.AnyAsync())
+        var catalogIsEmpty = !await context.Products.AnyAsync();
+        if (catalogIsEmpty)
         {
             context.Products.AddRange(products);
             await context.SaveChangesAsync();
@@ -173,16 +177,16 @@ public static class SeedData
             new ProductSpecs { ProductId = P("Xiaomi 15 5G").Id, Chip = "Snapdragon 8 Elite", Ram = "12GB", Rom = "256GB", Pin = "5400mAh", ManHinh = "6.7\" AMOLED 120Hz", Camera = "50MP" },
             new ProductSpecs { ProductId = P("iPhone 15 Pro").Id, Chip = "Apple A17 Pro", Ram = "8GB", Rom = "256GB", Pin = "3274mAh", ManHinh = "6.1\" Super Retina XDR", Camera = "48MP" },
             new ProductSpecs { ProductId = P("Laptop ASUS TUF Gaming F15").Id, Chip = "Intel Core i5-12450H", Ram = "8GB", Rom = "512GB SSD", Pin = "48Wh", ManHinh = "15.6\" FHD 144Hz", CardDoHoa = "NVIDIA RTX 3050" },
-            new ProductSpecs { ProductId = P("Tai nghe Sony WH-CH520").Id, Pin = "50 giờ", ThongSoKhac = "Bluetooth 5.2, chống ồn, mic đàm thoại" },
+            new ProductSpecs { ProductId = P("Tai nghe Sony WH-CH520").Id, Pin = "Tối đa 50 giờ (AAC)", ThongSoKhac = "Bluetooth 5.2, on-ear, mic đàm thoại" },
             new ProductSpecs { ProductId = P("Samsung Galaxy A55 5G").Id, Chip = "Exynos 1480", Ram = "8GB", Rom = "128GB", Pin = "5000mAh", ManHinh = "6.6\" Super AMOLED 120Hz", Camera = "50MP" },
             new ProductSpecs { ProductId = P("OPPO Reno11 5G").Id, Chip = "Dimensity 7050", Ram = "12GB", Rom = "256GB", Pin = "5000mAh", ManHinh = "6.7\" AMOLED 120Hz", Camera = "50MP" },
             new ProductSpecs { ProductId = P("Laptop Lenovo LOQ 15").Id, Chip = "Intel Core i5-12450HX", Ram = "16GB", Rom = "512GB SSD", Pin = "60Wh", ManHinh = "15.6\" FHD 144Hz", CardDoHoa = "NVIDIA RTX 4050" },
             new ProductSpecs { ProductId = P("iPad Gen 10 10.9\" 64GB WiFi").Id, Chip = "Apple A14 Bionic", Ram = "4GB", Rom = "64GB", Pin = "28.6Wh", ManHinh = "10.9\" Liquid Retina", Camera = "12MP" },
             new ProductSpecs { ProductId = P("Đồng hồ Xiaomi Watch S3").Id, Pin = "15 ngày", ManHinh = "1.43\" AMOLED", ThongSoKhac = "GPS, chống nước 5ATM" },
             new ProductSpecs { ProductId = P("Đồng hồ Huawei Watch GT 4").Id, Pin = "14 ngày", ManHinh = "1.43\" AMOLED", ThongSoKhac = "GPS, theo dõi nhịp tim, SpO2" },
-            new ProductSpecs { ProductId = P("Tai nghe True Wireless Xiaomi Buds 5").Id, Pin = "24 giờ (kèm hộp sạc)", ThongSoKhac = "Bluetooth 5.4, chống ồn ANC" },
+            new ProductSpecs { ProductId = P("Tai nghe True Wireless Xiaomi Buds 5").Id, Pin = "6,5 giờ/lần sạc, 39 giờ kèm hộp (tắt ANC)", ThongSoKhac = "Bluetooth 5.4, chống ồn ANC" },
             new ProductSpecs { ProductId = P("Chuột Gaming Logitech G502 HERO").Id, ThongSoKhac = "Cảm biến HERO 25K DPI, 11 nút lập trình, dây 2.1m" },
-            new ProductSpecs { ProductId = P("SSD Samsung 980 PRO 1TB NVMe").Id, ThongSoKhac = "NVMe PCIe 4.0, đọc 7000MB/s, ghi 5000MB/s" }
+            new ProductSpecs { ProductId = P(ssd980).Id, Rom = "1 TB", ThongSoKhac = ssd980Details }
         );
 
         // --- Anh san pham (Sprint 3, B-8 — xem IMAGE-AUDIT-SPRINT3.md) ---
@@ -216,12 +220,63 @@ public static class SeedData
         Img("Đồng hồ Xiaomi Watch S3", "/images/watch-s3.png");
         Img("Đồng hồ Huawei Watch GT 4", "/images/watch-gt4.png");
         Img("Chuột Gaming Logitech G502 HERO", "/images/g502-hero.webp");
-        Img("SSD Samsung 980 PRO 1TB NVMe", "/images/ssd-980pro.jpg");
+        Img(ssd980, "/images/ssd-980pro.jpg");
         Img("Tai nghe True Wireless Xiaomi Buds 5", "/images/earbuds.jpg");
         foreach (var sp in products.Where(p => !images.Any(i => i.ProductId == p.Id)))
             images.Add(new ProductImage { ProductId = sp.Id, Url = "/images/placeholder.svg", LaAnhChinh = true, ThuTu = 0 });
         if (!await context.ProductImages.AnyAsync())
             context.ProductImages.AddRange(images);
+
+        var seedExtraCatalog = catalogIsEmpty || (demoEnabled && !laProduction);
+        const string sonyAnc = "Tai nghe Sony WH-CH720N";
+        if (seedExtraCatalog && products.All(p => p.Ten != sonyAnc))
+        {
+            context.Products.Add(new Product
+            {
+                Ten = sonyAnc,
+                MoTa = "Tai nghe chụp tai không dây màu đen, có chống ồn chủ động và chế độ nghe âm thanh xung quanh.",
+                Gia = 2_290_000,
+                CategoryId = Cat("Tai nghe").Id,
+                BrandId = Br("Sony").Id,
+                TonKho = 18,
+                Specs = new ProductSpecs
+                {
+                    Pin = "Tối đa 35 giờ bật ANC hoặc 50 giờ tắt ANC",
+                    ThongSoKhac = "Bluetooth 5.2, over-ear, chống ồn ANC, chế độ âm thanh xung quanh"
+                },
+                Images = [new ProductImage { Url = "/images/wh-ch720n.png", LaAnhChinh = true }]
+            });
+        }
+
+        const string ssd990 = "SSD Samsung 990 PRO 1TB NVMe";
+        if (seedExtraCatalog && products.All(p => p.Ten != ssd990))
+        {
+            context.Products.Add(new Product
+            {
+                Ten = ssd990,
+                MoTa = "SSD Samsung MZ-V9P1T0BW dung lượng 1 TB, chuẩn M.2 2280 và PCIe 4.0 ×4.",
+                Gia = 3_490_000,
+                CategoryId = Cat("Linh kiện PC").Id,
+                BrandId = Br("Samsung").Id,
+                TonKho = 16,
+                Specs = new ProductSpecs
+                {
+                    Rom = "1 TB",
+                    ThongSoKhac = "Giao tiếp: PCIe 4.0 ×4 / NVMe 2.0, Dạng ổ: M.2 2280, Đọc tuần tự: Tối đa 7.450 MB/s, Ghi tuần tự: Tối đa 6.900 MB/s, Độ bền ghi: 600 TBW"
+                },
+                Images = [new ProductImage { Url = "/images/ssd-990pro.png", LaAnhChinh = true }]
+            });
+        }
+        if (!catalogIsEmpty && seedExtraCatalog)
+        {
+            var oldSsd = await context.ProductSpecs.FirstOrDefaultAsync(s =>
+                s.Product.Ten == ssd980 && s.Rom == null && s.ThongSoKhac == ssd980Legacy);
+            if (oldSsd is not null)
+            {
+                oldSsd.Rom = "1 TB";
+                oldSsd.ThongSoKhac = ssd980Details;
+            }
+        }
 
         // --- Bien the: mau / dung luong ---
         // Sprint 3 — Admin (audit P1-7): tong TonKho cac bien the = TonKho

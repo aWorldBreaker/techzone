@@ -135,40 +135,65 @@
 </section>
 
 <section class="section flash-sale" id="flash-sale" aria-labelledby="flash-sale-title">
-    <div class="flash-layout">
-        <div>
-            <h2 id="flash-sale-title">Flash Sale</h2>
-            @if (flashSale.Any() && ketThuc.HasValue)
+    <div class="section-head">
+        <h2 id="flash-sale-title">Flash Sale</h2>
+    </div>
+    <div class="product-grid home-product-grid flash-grid">
+        @if (ketThuc.HasValue)
+        {
+            foreach (var f in flashSale)
             {
-                <p>Ưu đãi gần nhất hết hạn lúc @ketThuc.Value.ToString("HH:mm") ngày @ketThuc.Value.ToString("dd/MM").</p>
-                <div class="flash-countdown" id="flash-countdown" data-ket-thuc="@DateTime.SpecifyKind(ketThuc.Value, DateTimeKind.Local).ToString("o")" data-countdown-ended="Đã đến giờ kết thúc ưu đãi gần nhất">
-                    <span><b id="cd-gio">--</b><small>giờ</small></span>
-                    <span><b id="cd-phut">--</b><small>phút</small></span>
-                    <span><b id="cd-giay">--</b><small>giây</small></span>
+                var flashCard = new ViewDataDictionary(ViewData)
+                {
+                    ["FlashRemaining"] = Math.Min(f.Product.TonKho, f.GioiHanSL - f.DaBan),
+                    ["FlashLimit"] = f.GioiHanSL
+                };
+                <partial name="_ProductCard" model="f.Product" view-data="flashCard" />
+            }
+        }
+        <div class="flash-schedule">
+            @if (flashSale.Count > 0 && ketThuc is DateTime end)
+            {
+                <div class="flash-deadline">
+                    <h3>Ưu đãi đang diễn ra</h3>
+                    <p>Ưu đãi gần nhất kết thúc lúc @end.ToString("HH:mm") ngày @end.ToString("dd/MM").</p>
+                    <div class="flash-countdown" id="flash-countdown" data-ket-thuc="@DateTime.SpecifyKind(end, DateTimeKind.Local).ToString("o")" data-countdown-ended="Đã đến giờ kết thúc ưu đãi gần nhất">
+                        <span><b id="cd-gio">--</b><small>giờ</small></span>
+                        <span><b id="cd-phut">--</b><small>phút</small></span>
+                        <span><b id="cd-giay">--</b><small>giây</small></span>
+                    </div>
                 </div>
             }
+            <partial name="_FlashSaleSlots" />
         </div>
-        @if (flashSale.Any() && ketThuc.HasValue)
+        @if (ViewBag.SlotHienTaiItems is List<FlashSaleSlotItem> { Count: > 0 } slotItems)
         {
-            <div class="product-grid flash-grid">
-                @foreach (var f in flashSale)
-                {
-                    var remaining = Math.Min(f.Product.TonKho, f.GioiHanSL - f.DaBan);
-                    var flashCard = new ViewDataDictionary(ViewData) { ["FlashRemaining"] = remaining };
-                    <div class="flash-item">
-                        <partial name="_ProductCard" model="f.Product" view-data="flashCard" />
-                        @if (f.GioiHanSL > 0)
-                        {
-                            <div class="flash-meter" role="img" aria-label="Còn @remaining trên @f.GioiHanSL suất">
-                                <span data-flash-meter style="--remaining:@((remaining / (double)f.GioiHanSL).ToString(CultureInfo.InvariantCulture))"></span>
+            <section class="slot-products" id="san-pham-khung-gio" aria-labelledby="slot-products-title">
+                <div class="section-head"><h3 id="slot-products-title">Sản phẩm theo khung giờ</h3></div>
+                <div class="product-grid slot-grid">
+                    @foreach (var item in slotItems)
+                    {
+                        <article class="product-card slot-card">
+                            <a asp-controller="Products" asp-action="Details" asp-route-id="@item.ProductId" class="product-image">
+                                <img src="@item.Product.AnhDaiDien" alt="@item.Product.Ten" loading="lazy" />
+                                @if (item.GiaSale < item.Product.Gia && item.Product.Gia > 0)
+                                {
+                                    <span class="chip-giam">−@((int)Math.Round((1 - item.GiaSale / item.Product.Gia) * 100))%</span>
+                                }
+                            </a>
+                            <div class="product-info">
+                                <h3><a asp-controller="Products" asp-action="Details" asp-route-id="@item.ProductId">@item.Product.Ten</a></h3>
+                                <p class="product-price price-tag">
+                                    <strong class="price-amount">@item.GiaSale.ToString("N0")đ</strong>
+                                    @if (item.GiaSale < item.Product.Gia) { <s>@item.Product.Gia.ToString("N0")đ</s> }
+                                </p>
                             </div>
-                        }
-                    </div>
-                }
-            </div>
+                        </article>
+                    }
+                </div>
+            </section>
         }
     </div>
-    <partial name="_FlashSaleSlots" />
 </section>
 
 @if (ViewBag.Banners is List<Banner> { Count: > 0 } banners)
@@ -179,14 +204,14 @@
     </section>
 }
 
-<section class="section market-shelf">
+<section class="section market-shelf" id="noi-bat" aria-labelledby="noi-bat-title">
     <div class="section-head">
-        <h2>Sản phẩm nổi bật</h2>
+        <h2 id="noi-bat-title">Sản phẩm nổi bật</h2>
         <a asp-controller="Products" asp-action="Index">Xem tất cả sản phẩm</a>
     </div>
     @if (noiBat.Any())
     {
-        <div class="product-grid featured-grid @(noiBat.Count > 1 ? "has-lead" : "")">
+        <div class="product-grid home-product-grid">
             @foreach (var p in noiBat) { <partial name="_ProductCard" model="p" /> }
         </div>
     }
@@ -196,26 +221,19 @@
     }
 </section>
 
-<section class="section market-shelf">
+<section class="section market-shelf" id="ban-chay" aria-labelledby="ban-chay-title">
     <div class="section-head">
-        <h2>Bán chạy nhất</h2>
+        <h2 id="ban-chay-title">Bán chạy nhất</h2>
         <a asp-controller="Products" asp-action="Index" asp-route-SapXep="ban-chay">Xem theo lượt bán</a>
     </div>
     @if (banChay.Any())
     {
-        <ol class="rank-list">
-            @foreach (var p in banChay.Take(5).Select((sp, i) => new { sp, hang = i + 1 }))
+        <ol class="product-grid home-product-grid rank-list" role="list">
+            @foreach (var (product, rank) in banChay.Take(5).Select((product, index) => (product, index + 1)))
             {
-                var reviews = p.sp.Reviews.Where(r => r.IsApproved).ToList();
                 <li class="rank-row">
-                    <span class="rank-num" aria-label="Hạng @p.hang">@p.hang</span>
-                    <a asp-controller="Products" asp-action="Details" asp-route-id="@p.sp.Id" class="rank-thumb"><img src="@p.sp.AnhDaiDien" alt="@p.sp.Ten" width="72" height="72" loading="lazy" /></a>
-                    <div>
-                        <h3><a asp-controller="Products" asp-action="Details" asp-route-id="@p.sp.Id">@p.sp.Ten</a></h3>
-                        <p class="product-meta">Đã bán @p.sp.LuotBan</p>
-                        <p class="product-meta">@(reviews.Count > 0 ? $"{reviews.Average(r => r.Sao):0.0} sao ({reviews.Count} đánh giá)" : "Chưa có đánh giá")</p>
-                    </div>
-                    <p class="rank-price price-tag"><strong class="price-amount">@giaHieuDung.GetValueOrDefault(p.sp.Id, p.sp.GiaBan).ToString("N0")đ</strong></p>
+                    <span class="rank-num"><span class="visually-hidden">Hạng </span>@rank</span>
+                    <partial name="_ProductCard" model="product" />
                 </li>
             }
         </ol>

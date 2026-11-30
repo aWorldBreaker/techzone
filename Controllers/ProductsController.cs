@@ -52,13 +52,14 @@ public class ProductsController : Controller
 
     public async Task<IActionResult> Index(ProductFilterViewModel filter)
     {
-        var query = _db.Products.AsNoTracking();
+        var scope = _db.Products.AsNoTracking();
         var need = ProductNeed.Find(filter.NhuCau);
         filter.NhuCau = need?.Key;
         if (need is not null)
-            query = query.Where(p => need.CategorySlugs.Contains(p.Category.Slug));
+            scope = scope.Where(p => need.CategorySlugs.Contains(p.Category.Slug));
         if (filter.CategoryId.HasValue)
-            query = query.Where(p => p.CategoryId == filter.CategoryId.Value);
+            scope = scope.Where(p => p.CategoryId == filter.CategoryId.Value);
+        var query = scope;
         if (filter.BrandId.HasValue)
             query = query.Where(p => p.BrandId == filter.BrandId.Value);
         if (!string.IsNullOrWhiteSpace(filter.Chip))
@@ -134,15 +135,39 @@ public class ProductsController : Controller
             if (filter.GiaHieuDung[p.Id] != p.GiaBan)
                 p.GiaKhuyenMai = filter.GiaHieuDung[p.Id];
 
-        filter.DanhMuc = await _db.Categories.OrderBy(c => c.Ten).ToListAsync();
-        filter.ThuongHieu = await _db.Brands.OrderBy(b => b.Ten).ToListAsync();
-        filter.Chips = await _db.ProductSpecs
+        var categories = _db.Categories.AsNoTracking();
+        if (need is not null)
+            categories = categories.Where(c => need.CategorySlugs.Contains(c.Slug));
+        var brands = _db.Brands.AsNoTracking();
+        var specs = _db.ProductSpecs.AsNoTracking();
+        if (need is not null || filter.CategoryId.HasValue)
+        {
+            brands = brands.Where(b => scope.Any(p => p.BrandId == b.Id));
+            specs = specs.Where(s => scope.Any(p => p.Id == s.ProductId));
+        }
+        filter.DanhMuc = await categories.OrderBy(c => c.Ten).ToListAsync();
+        filter.ThuongHieu = await brands.OrderBy(b => b.Ten).ToListAsync();
+        filter.Chips = await specs
             .Where(s => s.Chip != null).Select(s => s.Chip!).Distinct().OrderBy(c => c).ToListAsync();
-        filter.Rams = await _db.ProductSpecs
+        filter.Rams = await specs
             .Where(s => s.Ram != null).Select(s => s.Ram!).Distinct().OrderBy(c => c).ToListAsync();
-        filter.DungLuongs = await _db.ProductSpecs
+        filter.DungLuongs = await specs
             .Where(s => s.Rom != null).Select(s => s.Rom!).Distinct().OrderBy(c => c).ToListAsync();
 
+        var comparisonCategoryId = filter.CategoryId
+            ?? (need is not null && filter.DanhMuc.Count == 1 ? filter.DanhMuc[0].Id : (int?)null);
+        ViewData["CompareCategoryId"] = comparisonCategoryId;
+        var session = HttpContext.Features.Get<Microsoft.AspNetCore.Http.Features.ISessionFeature>()?.Session;
+        if (session is not null)
+        {
+            var picked = CompareSelection.Read(session).Select(p => p.ProductId).ToArray();
+            var available = picked.Length == 0 ? [] : await _db.Products.AsNoTracking()
+                .Where(p => picked.Contains(p.Id)).Select(p => new { p.Id, p.CategoryId }).ToListAsync();
+            ViewData["CompareProductIds"] = available.Select(p => p.Id).ToHashSet();
+            ViewData["CompareCount"] = comparisonCategoryId.HasValue
+                ? Math.Min(CompareSelection.Limit, available.Count(p => p.CategoryId == comparisonCategoryId))
+                : available.Select(p => p.CategoryId).Distinct().Count();
+        }
         return View(filter);
     }
 

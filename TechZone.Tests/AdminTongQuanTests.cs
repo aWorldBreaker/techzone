@@ -59,7 +59,9 @@ public class AdminTongQuanTests
 
             var products = await Load();
             Assert.Equal("products", products.Muc);
-            Assert.Equal(13, products.Products.Count);
+            Assert.Equal(15, products.Products.Count);
+            Assert.Contains(products.Products, p => p.Ten == "Tai nghe Sony WH-CH720N");
+            Assert.Contains(products.Products, p => p.Ten == "SSD Samsung 990 PRO 1TB NVMe");
             Assert.Empty(products.DonGanDay);
             Assert.Empty(products.Vouchers);
             Assert.Equal(12_990_000, Assert.Single(products.Products, p => p.Ten == "Xiaomi 15 5G").GiaBan);
@@ -78,7 +80,7 @@ public class AdminTongQuanTests
             Assert.Equal(4, reviews.ReviewsDaDuyetGanDay.Count);
             Assert.Single(reviews.CauHoiChuaTraLoi);
             var stock = await Load("stock");
-            Assert.Equal(13, stock.SanPhamKho.Count);
+            Assert.Equal(15, stock.SanPhamKho.Count);
             Assert.Equal(3, stock.NhapKhoGanDay.Count);
             var notifications = await Load("notifications");
             Assert.Equal(2, notifications.ThongBaoGanDay.Count);
@@ -295,7 +297,7 @@ public class AdminTongQuanTests
             Assert.Null(dashView.ViewName); // ve view "Dashboard" theo quy uoc
             var dash = Assert.IsType<DashboardViewModel>(dashView.Model);
             Assert.Equal(3, dash.TongDon);
-            Assert.Equal(13, dash.TongSanPham);
+            Assert.Equal(15, dash.TongSanPham);
 
             var tongQuanKetQua = await admin.TongQuan("customers");
             var tongQuan = Assert.IsType<TongQuanViewModel>(

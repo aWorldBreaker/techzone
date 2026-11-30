@@ -1,24 +1,41 @@
 /* Product cards shared by featured, catalog and related product lists. */
-.product-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(.625rem, 2vw, 1.25rem); }
+.product-grid { --product-card-padding: clamp(.55rem, 1.15vw, .875rem); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(.625rem, 2vw, 1.25rem); }
 @media (min-width: 768px) { .product-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (min-width: 1024px) { .product-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-.product-card { min-inline-size: 0; display: flex; flex-direction: column; gap: .65rem; }
-.product-image { position: relative; display: grid; place-items: center; aspect-ratio: 4 / 3; border-radius: 14px; background: var(--color-stage); }
-.product-image img { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: contain; padding: clamp(.45rem, 2vw, 1.25rem); }
-.product-image .chip-giam { position: absolute; inset: .45rem auto auto .45rem; }
-.product-info { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; align-items: start; gap: .4rem; }
-.product-info h3 { font-size: clamp(.94rem, .86rem + .3vw, 1.1rem); margin: 0; }
+.product-card {
+  min-inline-size: 0; display: flex; flex-direction: column; gap: .65rem;
+  padding: var(--product-card-padding);
+  border-radius: var(--radius-panel); background: var(--color-card);
+}
+.product-image {
+  position: relative; display: grid; place-items: center; isolation: isolate;
+  aspect-ratio: 4 / 3; max-block-size: 12rem; border-radius: var(--radius); background: var(--color-photo-stage);
+}
+.product-image img { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: contain; padding: 6%; mix-blend-mode: multiply; }
+.product-image img[src$="/wh-ch720n.png"] { object-fit: cover; padding: 0; border-radius: inherit; }
+.product-image .chip-giam { position: absolute; inset: .45rem .45rem auto auto; }
+.product-info { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; align-items: start; gap: .4rem; container-type: inline-size; }
+.product-info h3 { min-block-size: 2lh; font-size: clamp(.94rem, .86rem + .3vw, 1.1rem); line-height: 1.3; margin: 0; overflow-wrap: anywhere; }
 .product-info h3 a { color: var(--color-foreground); text-decoration: none; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .product-info h3 a:hover { text-decoration: underline; }
 .product-specs, .product-meta { color: var(--color-muted-foreground); font-size: .875rem; margin: 0; overflow-wrap: anywhere; }
 .product-specs { list-style: none; padding: 0; }
-.product-stock { margin: 0; font-size: .875rem; }
+.product-stock { margin: 0; font-size: .875rem; inline-size: 100%; }
 .product-price { margin: 0; }
-.card-actions { margin-block-start: auto; display: flex; flex-wrap: wrap; gap: .35rem; width: 100%; }
+.product-card .product-info .product-price { padding-inline: 1rem .45rem; overflow-wrap: anywhere; }
+.product-card .product-price .price-amount { font-size: clamp(.925rem, .875rem + .45vw, 1.125rem); }
+.card-actions { margin-block-start: auto; display: flex; flex-wrap: wrap; gap: .5rem; width: 100%; }
 .card-actions form { margin: 0; }
-.card-actions form:first-child { flex: 1 0 min(100%, 8rem); }
-.card-actions .btn { min-block-size: 2.75rem; min-inline-size: 2.75rem; padding: .4rem .5rem; }
+.card-actions form:first-child { flex: 1 0 min(100%, 7rem); }
+.card-actions .btn { min-block-size: 2.75rem; min-inline-size: 2.75rem; padding: .4rem .5rem; font-size: .875rem; }
 .card-actions svg { display: block; inline-size: 1.2rem; block-size: 1.2rem; }
+.compare-form button[aria-pressed="true"] { color: var(--color-on-primary); background: var(--color-primary); }
+@container (width < 14rem) {
+  .product-card .product-info .product-price { display: grid; gap: 0; }
+  .product-card .product-info .product-price::before { inset-block-start: .95rem; }
+}
+@container (width < 13.5rem) {
+  .card-actions form:first-child { flex-basis: 100%; }
+}
 .installment-badge { color: var(--color-teal); font-weight: 600; font-variant-numeric: tabular-nums; margin: var(--space-sm) 0 0; }
-html[data-theme="light"] .product-image img { mix-blend-mode: multiply; }
 .installment-badge ul { display: flex; flex-wrap: wrap; gap: .2rem 1.45rem; padding-inline-start: 1.2rem; margin: .25rem 0 0; font-size: .9rem; }

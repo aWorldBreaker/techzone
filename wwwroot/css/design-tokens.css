@@ -146,7 +146,8 @@
   --color-on-accent: #0C5145;
   --color-tag: #FFD23F;
   --color-tag-ink: #16212B;
-  --color-stage: #E6EBE9;
+  --color-photo-stage: #E6EBE9;
+  --color-stage: var(--color-photo-stage);
   --color-grid: #DDE3E0;
   --font-sans: 'IBM Plex Sans', 'Noto Sans Variable', system-ui, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, monospace;

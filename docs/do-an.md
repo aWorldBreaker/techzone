@@ -23,6 +23,10 @@ dotnet run --project TechZone.csproj -c Release --no-launch-profile --urls http:
 
 Tài khoản mặc định là `khach@techzone.vn` và `admin@techzone.vn`. Có thể đặt `DemoAccounts__CustomerEmail` và `DemoAccounts__AdminEmail` trước khi tạo dữ liệu. Dùng cùng cấu hình tài khoản khi khởi động app.
 
+Danh mục **Nghe nhạc** có thêm Sony WH-CH720N. Tồn kho là dữ liệu demo. Ảnh sản phẩm lấy từ [Sony Store Việt Nam](https://partners.sony.com.vn/products/wh-ch720n) và thông số pin lấy từ [Sony Support](https://www.sony.com.vn/electronics/support/wireless-headphones-bluetooth-headphones/wh-ch720n/specifications).
+
+Danh mục **Linh kiện PC** có cặp SSD 980 PRO và 990 PRO 1 TB. Giá và tồn kho của 990 PRO dùng cho bản demo. Thông số có nhãn trong trường **Thông số khác** được đối chiếu theo từng dòng khi nhập theo dạng `Tên: Giá trị` và ngăn cách bằng dấu phẩy kèm khoảng trắng. [Samsung 980 PRO](https://download.semiconductor.samsung.com/resources/data-sheet/Samsung-NVMe-SSD-980-PRO-Data-Sheet_Rev.2.1_230509_10129500052824.pdf) · [Samsung 990 PRO](https://www.samsung.com/vn/memory-storage/nvme-ssd/990-pro-1tb-nvme-pcie-gen-4-mz-v9p1t0bw/)
+
 ## Kịch bản bảo vệ
 
 1. Đăng nhập khách. Chọn **Chụp ảnh** và **25 triệu** trên trang chủ. Thêm Xiaomi 15 5G và Samsung Galaxy A55 5G vào so sánh. Hàng camera, màn hình và pin ở đầu phần cấu hình.

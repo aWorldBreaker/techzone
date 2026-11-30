@@ -121,6 +121,29 @@ public class ConcurrencyQaTests
         }
     }
 
+    [Fact]
+    public async Task Checkout_NamPhienMuaSanPhamCuoi_ChiMotDon()
+    {
+        var db = TempDbPath();
+        try
+        {
+            using var services = BuildServices(db);
+            var productId = await SeedMinimalAsync(services, tonKho: 1, voucherSoLuong: 0);
+            var start = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            var sessions = Enumerable.Range(1, 5).Select(async id =>
+            {
+                await start.Task;
+                return await CheckoutRiengAsync(services, productId, 1, $"LAST-ITEM-{id}");
+            }).ToArray();
+            start.SetResult();
+
+            Assert.Single(await Task.WhenAll(sessions), result => result.ThanhCong);
+            Assert.Equal(1, await CountOrdersAsync(services));
+            Assert.Equal(0, await GetTonKhoAsync(services, productId));
+        }
+        finally { DeleteDb(db); }
+    }
+
     // ================= Helpers (theo pattern CheckoutTests) =================
 
     private static ServiceProvider BuildServices(string dbPath)

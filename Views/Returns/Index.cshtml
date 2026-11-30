@@ -7,7 +7,7 @@
         (Ten: "Đổi trả", Loai: "doitra", Trong: "Bạn chưa có yêu cầu đổi trả nào.",
             Muc: Model.Select(r => (r.Id, r.OrderId, SanPham: r.Product.Ten, PhienBan: r.OrderDetail?.Variant?.TenBienThe, NoiDung: r.LyDo, r.NgayTao, r.TrangThai))),
         (Ten: "Bảo hành", Loai: "baohanh", Trong: "Bạn chưa có yêu cầu bảo hành nào.",
-            Muc: baoHanh.Select(w => (w.Id, w.OrderId, SanPham: w.Product.Ten, PhienBan: (string?)null, NoiDung: w.MoTaLoi, w.NgayTao, w.TrangThai)))
+            Muc: baoHanh.Select(w => (w.Id, w.OrderId, SanPham: w.Product.Ten, PhienBan: w.OrderDetail?.Variant?.TenBienThe, NoiDung: w.MoTaLoi, w.NgayTao, w.TrangThai)))
     };
 }
 

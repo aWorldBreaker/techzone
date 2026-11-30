@@ -23,6 +23,10 @@
 .order-lines { list-style: none; margin: 0; padding: 0; }
 .order-lines li { display: grid; grid-template-columns: 3.5rem minmax(0, 1fr) auto; align-items: start; gap: .75rem; padding-block: .75rem; border-block-start: 1px solid var(--color-border); }
 .order-lines img { inline-size: 3.5rem; block-size: 3.5rem; object-fit: contain; border-radius: var(--radius); background: var(--market-photo); }
+.service-product { display: flex; align-items: center; gap: .75rem; margin-block: .5rem 1rem; overflow-wrap: anywhere; }
+.service-product img { flex: 0 0 3.5rem; object-fit: contain; border-radius: var(--radius); background: var(--market-photo); }
+.service-progress { color: var(--color-muted-foreground); padding-inline-start: 1.25rem; }
+.service-progress [aria-current="step"] { color: var(--color-primary-text); font-weight: 700; }
 .order-lines :is(span, small) { display: block; }
 .order-lines li > strong { justify-self: end; font-size: .95rem; }
 .order-receipt .summary { max-inline-size: none; padding: 0; border: 0; }

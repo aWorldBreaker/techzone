@@ -1,4 +1,12 @@
 /* Storefront shell and components shared across shopping and account pages. */
+.storefront .market-heading {
+  background: none; color: var(--color-foreground); border-radius: 0;
+  padding: 0 0 var(--space-md); border-block-end: 1px solid var(--color-border);
+}
+.storefront .market-heading :is(.market-path, p) { color: var(--color-muted-foreground); }
+.storefront .market-heading .market-path [aria-current] { color: var(--color-foreground); }
+.storefront .market-heading a { color: var(--color-primary-text); }
+.storefront .market-heading a:focus-visible { outline-color: var(--color-focus); }
 .container { width: 100%; max-width: 82rem; margin-inline: auto; padding-inline: clamp(.875rem, 3vw, 2rem); }
 .main-content { padding-block: clamp(1.25rem, 4vw, 3rem) var(--space-2xl); flex: 1 0 auto; }
 .site-header {

@@ -47,6 +47,14 @@
     }
 }
 
+<aside class="checkout-quick card" aria-label="Đơn hàng của bạn">
+    <div class="checkout-quick-total">
+        <h2>Tổng thanh toán</h2>
+        <strong class="price-tag">@Model.GioHang.TongCong.ToString("N0")đ</strong>
+    </div>
+    <partial name="_CheckoutItems" model="Model.GioHang.Lines" />
+</aside>
+
 <div class="cart-layout checkout-page">
     <form asp-action="Checkout" method="post" id="checkout-form" class="checkout-form">
         @* Key chong dat don trung (Sprint 1): cung key POST 2 lan chi tao 1 don. *@
@@ -151,16 +159,7 @@
 
     <aside class="summary market-receipt" aria-label="Tóm tắt đơn hàng">
         <h2>Tóm tắt đơn hàng</h2>
-        <ul class="receipt-items">
-        @foreach (var line in Model.GioHang.Lines)
-        {
-            <li class="summary-row">
-                <img src="@line.Product.AnhDaiDien" alt="" width="40" height="40" />
-                <span>@line.Product.Ten <small>× @line.SoLuong</small></span>
-                <span>@line.ThanhTien.ToString("N0")đ</span>
-            </li>
-        }
-        </ul>
+        <div class="checkout-receipt-products"><partial name="_CheckoutItems" model="Model.GioHang.Lines" /></div>
         <div class="summary-row"><span>Tạm tính (@Model.GioHang.Lines.Sum(l => l.SoLuong) sản phẩm)</span><span>@Model.GioHang.TamTinh.ToString("N0")đ</span></div>
         @if (Model.GioHang.GiamGia > 0)
         {

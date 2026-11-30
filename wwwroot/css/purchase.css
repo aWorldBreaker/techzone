@@ -28,6 +28,16 @@
 .receipt-items .summary-row { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr) auto; align-items: center; font-size: .875rem; }
 .receipt-items img { border-radius: .35rem; background: var(--market-photo); object-fit: contain; }
 .receipt-items small { display: block; color: var(--color-muted-foreground); }
+.receipt-items .summary-row > :nth-child(2) { overflow-wrap: anywhere; }
+.checkout-quick { display: none; }
+@media (max-width: 1023px) {
+  .checkout-quick { display: block; margin-block-end: var(--space-md); }
+  .checkout-quick-total { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; justify-content: space-between; }
+  .checkout-quick-total h2 { font-size: 1rem; margin: 0; }
+  .checkout-quick .receipt-items { margin: .5rem 0 0; padding: 0; border: 0; }
+  .checkout-quick .receipt-items .summary-row { padding-block-end: 0; }
+  .checkout-receipt-products { display: none; }
+}
 .checkout-form { display: grid; gap: var(--space-md); }
 .checkout-section { min-inline-size: 0; padding-block-end: 1rem; border-block-end: 1px solid var(--color-border); }
 .checkout-form .checkout-heading { color: var(--color-primary-text); border-block-end: 1px solid var(--color-border); padding-block-end: .75rem; }

@@ -62,6 +62,46 @@ public class WarrantyTests
     }
 
     [Fact]
+    public async Task Warranty_HaiPhienBan_LuuDungDongDaChon()
+    {
+        var db = TempDbPath();
+        try
+        {
+            using var services = BuildServices(db);
+            await SeedUserAsync(services, "u1", "chu@test.vn");
+            var (orderId, productId) = await SeedDonAsync(services, "u1", OrderStatus.DaGiao);
+            int orderDetailId;
+            using (var scope = services.CreateScope())
+            {
+                var ctx = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+                var detail = new OrderDetail
+                {
+                    OrderId = orderId, ProductId = productId, SoLuong = 1,
+                    Variant = new ProductVariant { ProductId = productId, TenBienThe = "Đen / 512GB", Rom = "512GB" }
+                };
+                ctx.OrderDetails.Add(detail);
+                await ctx.SaveChangesAsync();
+                orderDetailId = detail.Id;
+            }
+
+            var controller = TaoReturnsController(services, db, NguoiDung("chu@test.vn"));
+            var picker = Assert.IsType<ViewResult>(await controller.Warranty(orderId, productId));
+            Assert.Null(Assert.IsType<WarrantyClaim>(picker.Model).OrderDetailId);
+            Assert.IsType<NotFoundResult>(await controller.Warranty(orderId, productId + 1, "Lỗi", orderDetailId));
+            var view = Assert.IsType<ViewResult>(await controller.Warranty(orderId, productId, orderDetailId));
+            Assert.Equal(orderDetailId, Assert.IsType<WarrantyClaim>(view.Model).OrderDetailId);
+            Assert.IsType<RedirectToActionResult>(await controller.Warranty(orderId, productId, "Lỗi", orderDetailId));
+
+            using var verify = services.CreateScope();
+            var saved = await verify.ServiceProvider.GetRequiredService<AppDbContext>().WarrantyClaims
+                .Include(claim => claim.OrderDetail).ThenInclude(detail => detail!.Variant).SingleAsync();
+            Assert.Equal(orderDetailId, saved.OrderDetailId);
+            Assert.Equal("512GB", saved.OrderDetail?.Variant?.Rom);
+        }
+        finally { DeleteDb(db); }
+    }
+
+    [Fact]
     public async Task WarrantyGet_DonDaGiao_TraForm()
     {
         var db = TempDbPath();

@@ -263,17 +263,7 @@ public partial class AdminController : Controller
     /// </summary>
     public async Task<IActionResult> XuatCsvDonHang(string? trangThai, string? tuKhoa)
     {
-        var query = _db.Orders.AsQueryable();
-        if (!string.IsNullOrEmpty(trangThai))
-            query = query.Where(o => o.TrangThai == trangThai);
-        tuKhoa = string.IsNullOrWhiteSpace(tuKhoa) ? null : tuKhoa.Trim();
-        if (tuKhoa is not null)
-        {
-            if (int.TryParse(tuKhoa, out var maDon))
-                query = query.Where(o => o.Id == maDon || o.DiaChiGiao.Contains(tuKhoa));
-            else
-                query = query.Where(o => o.DiaChiGiao.Contains(tuKhoa));
-        }
+        var query = LocDonHang(_db.Orders.AsNoTracking(), trangThai, tuKhoa?.Trim());
         var list = await query.OrderByDescending(o => o.NgayDat).ThenBy(o => o.Id)
             .Select(o => new { o.Id, o.NgayDat, o.DiaChiGiao, o.TrangThai, o.TongTien, o.PhiShip })
             .ToListAsync();
@@ -337,19 +327,28 @@ public partial class AdminController : Controller
         if (s.IndexOfAny(new[] { ',', '"', '\n', '\r' }) < 0) return s;
         return "\"" + s.Replace("\"", "\"\"") + "\"";
     }
-    public async Task<IActionResult> Orders(string? trangThai, string? tuKhoa, string? sort, int page = 1)
+    private static IQueryable<Order> LocDonHang(IQueryable<Order> query, string? trangThai, string? tuKhoa)
     {
-        var query = _db.Orders.Include(o => o.ChiTiet).AsQueryable();
-        if (!string.IsNullOrEmpty(trangThai))
-            query = query.Where(o => o.TrangThai == trangThai);
-        tuKhoa = string.IsNullOrWhiteSpace(tuKhoa) ? null : tuKhoa.Trim();
-        if (tuKhoa is not null)
+        query = trangThai switch
+        {
+            null or "" => query,
+            OrderStatus.LocChoXuLy => query.Where(o => OrderStatus.NhomChoXuLy.Contains(o.TrangThai)),
+            _ => query.Where(o => o.TrangThai == trangThai)
+        };
+        if (!string.IsNullOrEmpty(tuKhoa))
         {
             if (int.TryParse(tuKhoa, out var maDon))
                 query = query.Where(o => o.Id == maDon || o.DiaChiGiao.Contains(tuKhoa));
             else
                 query = query.Where(o => o.DiaChiGiao.Contains(tuKhoa));
         }
+        return query;
+    }
+
+    public async Task<IActionResult> Orders(string? trangThai, string? tuKhoa, string? sort, int page = 1)
+    {
+        tuKhoa = string.IsNullOrWhiteSpace(tuKhoa) ? null : tuKhoa.Trim();
+        var query = LocDonHang(_db.Orders.AsNoTracking(), trangThai, tuKhoa);
         query = sort switch
         {
             "cu-nhat" => query.OrderBy(o => o.NgayDat).ThenBy(o => o.Id),

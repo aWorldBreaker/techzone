@@ -3,6 +3,8 @@
 Đồ án: website thương mại điện tử B2C, 1 shop, 2 vai trò Khách / Admin.
 **ASP.NET Core 8 + EF Core + SQLite (demo) + Razor MVC + ASP.NET Identity.**
 
+[Kịch bản bảo vệ, dữ liệu demo và kết quả nghiệm thu](docs/do-an.md)
+
 > Trạng thái: Sprint 1–5 xong + vòng P0 Security + Sign-off + P1 follow-up
 > (2026-11-06) + **Sprint 6 XONG toàn bộ (Module 1 Global Layout/Header/
 > Footer + Module 3 Listing + Module 4 Details + Module 5 Cart/Checkout +

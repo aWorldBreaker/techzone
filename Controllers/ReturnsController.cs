@@ -84,11 +84,11 @@ public class ReturnsController : Controller
     private Task<Order?> LayDonCuaUserAsync(int orderId, string? userId) =>
         userId is null
             ? Task.FromResult<Order?>(null)
-            : _db.Orders.Include(o => o.ChiTiet).ThenInclude(d => d.Product)
+            : _db.Orders.Include(o => o.ChiTiet).ThenInclude(d => d.Product).ThenInclude(p => p.Images)
                 .Include(o => o.ChiTiet).ThenInclude(d => d.Variant)
                 .FirstOrDefaultAsync(o => o.Id == orderId && o.UserId == userId);
 
-    private static OrderDetail? ChonDongDoiTra(Order order, int productId, int? orderDetailId)
+    private static OrderDetail? ChonDongDon(Order order, int productId, int? orderDetailId)
     {
         if (orderDetailId.HasValue)
             return order.ChiTiet.FirstOrDefault(d => d.Id == orderDetailId.Value
@@ -114,6 +114,7 @@ public class ReturnsController : Controller
         var userId = LayUserIdHienTai();
         ViewBag.BaoHanh = await _db.WarrantyClaims
             .Include(w => w.Product).Include(w => w.Order)
+            .Include(w => w.OrderDetail).ThenInclude(d => d!.Variant)
             .Where(w => w.UserId == userId)
             .OrderByDescending(w => w.NgayTao).ToListAsync();
         var list = await _db.ReturnRequests
@@ -154,7 +155,7 @@ public class ReturnsController : Controller
             ViewBag.Order = order;
             return View(new ReturnRequest { OrderId = orderId });
         }
-        var detail = ChonDongDoiTra(order, productId, orderDetailId);
+        var detail = ChonDongDon(order, productId, orderDetailId);
         if (detail is null)
         {
             if (orderDetailId is null && order.ChiTiet.Any(d => d.ProductId == productId))
@@ -181,7 +182,7 @@ public class ReturnsController : Controller
                 : $"Chỉ đổi trả được đơn đang giao hoặc đã giao (đơn hiện “{order.TrangThai}”). Đơn chưa giao thì hủy đơn thay vì đổi trả.";
             return RedirectToAction("Details", "Orders", new { id = orderId });
         }
-        var detail = ChonDongDoiTra(order, productId, orderDetailId);
+        var detail = ChonDongDon(order, productId, orderDetailId);
         if (detail is null) return NotFound();
         if (string.IsNullOrWhiteSpace(lyDo) || lyDo.Trim().Length > 1000)
         {
@@ -248,7 +249,7 @@ public class ReturnsController : Controller
 
     [HttpGet]
     [Authorize]
-    public async Task<IActionResult> Warranty(int orderId, int productId = 0)
+    public async Task<IActionResult> Warranty(int orderId, int productId = 0, int? orderDetailId = null)
     {
         var order = await LayDonCuaUserAsync(orderId, LayUserIdHienTai());
         if (order is null) return NotFound();
@@ -259,12 +260,12 @@ public class ReturnsController : Controller
                 : $"Chỉ bảo hành được đơn đã giao (đơn hiện “{order.TrangThai}”). Đơn chưa giao thì hủy đơn thay vì bảo hành.";
             return RedirectToAction("Details", "Orders", new { id = orderId });
         }
-        if (productId == 0)
+        if (orderDetailId is null && (productId == 0 || order.ChiTiet.Count(d => d.ProductId == productId) > 1))
         {
             ViewBag.Order = order;
             return View(new WarrantyClaim { OrderId = orderId });
         }
-        var detail = order.ChiTiet.FirstOrDefault(d => d.ProductId == productId);
+        var detail = ChonDongDon(order, productId, orderDetailId);
         if (detail is null) return NotFound();
         // P2 (Final Check, 2026-11-06): GET form bao hanh cung kiem tra
         // trung nhu POST — da co yeu cau dang mo cho cung don + SP thi
@@ -272,21 +273,21 @@ public class ReturnsController : Controller
         // "Từ chối" / "Hoàn thành" van duoc mo form nop lai (chi chan
         // "Chờ duyệt" / "Đã duyệt", giong POST).
         var trangThaiBaoHanhDangMo =
-            await LayTrangThaiBaoHanhDangMoAsync(orderId, productId, LayUserIdHienTai());
+            await LayTrangThaiBaoHanhDangMoAsync(orderId, detail.ProductId, order.UserId);
         if (trangThaiBaoHanhDangMo is not null)
         {
             TempData["Error"] = $"Đã có yêu cầu bảo hành đang “{trangThaiBaoHanhDangMo}” cho sản phẩm này trong đơn #{orderId}. Vui lòng chờ xử lý hoặc liên hệ TechZone.";
             return RedirectToAction(nameof(Index));
         }
         ViewBag.Order = order;
-        ViewBag.Product = detail.Product;
-        return View(new WarrantyClaim { OrderId = orderId, ProductId = productId });
+        ViewBag.OrderDetail = detail;
+        return View(new WarrantyClaim { OrderId = orderId, ProductId = detail.ProductId, OrderDetailId = detail.Id });
     }
 
     [HttpPost]
     [Authorize]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Warranty(int orderId, int productId, string moTaLoi)
+    public async Task<IActionResult> Warranty(int orderId, int productId, string moTaLoi, int? orderDetailId = null)
     {
         var userId = LayUserIdHienTai();
         var order = await LayDonCuaUserAsync(orderId, userId);
@@ -298,16 +299,22 @@ public class ReturnsController : Controller
                 : $"Chỉ bảo hành được đơn đã giao (đơn hiện “{order.TrangThai}”). Đơn chưa giao thì hủy đơn thay vì bảo hành.";
             return RedirectToAction("Details", "Orders", new { id = orderId });
         }
-        if (!order.ChiTiet.Any(d => d.ProductId == productId)) return NotFound();
-        if (string.IsNullOrWhiteSpace(moTaLoi))
+        if (orderDetailId is null && order.ChiTiet.Count(d => d.ProductId == productId) > 1)
         {
-            TempData["Error"] = "Vui lòng mô tả lỗi của sản phẩm.";
-            return RedirectToAction(nameof(Warranty), new { orderId, productId });
+            TempData["Error"] = "Chọn phiên bản cần bảo hành trong đơn.";
+            return RedirectToAction(nameof(Warranty), new { orderId });
+        }
+        var detail = ChonDongDon(order, productId, orderDetailId);
+        if (detail is null) return NotFound();
+        if (string.IsNullOrWhiteSpace(moTaLoi) || moTaLoi.Length > 1000)
+        {
+            TempData["Error"] = "Mô tả lỗi của sản phẩm, tối đa 1.000 ký tự.";
+            return RedirectToAction(nameof(Warranty), new { orderId, productId = detail.ProductId, orderDetailId = detail.Id });
         }
         // Step 4 — chong trung: da co yeu cau bao hanh dang mo cho cung
         // don + SP ("Chờ duyệt" / "Đã duyệt") thi chan; SP khac trong
         // cung don van duoc; sau "Từ chối" / "Hoàn thành" thi duoc nop lai.
-        var trangThaiBaoHanhDangMo = await LayTrangThaiBaoHanhDangMoAsync(orderId, productId, userId);
+        var trangThaiBaoHanhDangMo = await LayTrangThaiBaoHanhDangMoAsync(orderId, detail.ProductId, userId);
         if (trangThaiBaoHanhDangMo is not null)
         {
             TempData["Error"] = $"Đã có yêu cầu bảo hành đang “{trangThaiBaoHanhDangMo}” cho sản phẩm này trong đơn #{orderId}. Vui lòng chờ xử lý hoặc liên hệ TechZone.";
@@ -316,7 +323,8 @@ public class ReturnsController : Controller
         _db.WarrantyClaims.Add(new WarrantyClaim
         {
             OrderId = orderId,
-            ProductId = productId,
+            ProductId = detail.ProductId,
+            OrderDetailId = detail.Id,
             UserId = userId,
             MoTaLoi = moTaLoi.Trim(),
             TrangThai = "Chờ duyệt",
@@ -336,7 +344,8 @@ public class ReturnsController : Controller
         if (loai == "baohanh")
         {
             var claim = await _db.WarrantyClaims
-                .Include(w => w.Product).Include(w => w.Order)
+                .Include(w => w.Product).ThenInclude(p => p.Images)
+                .Include(w => w.Order).Include(w => w.OrderDetail).ThenInclude(d => d!.Variant)
                 .FirstOrDefaultAsync(w => w.Id == id);
             if (claim is null) return NotFound();
             // SEC-05: khong co quyen xem thi NotFound() nhu yeu cau khong ton
@@ -346,7 +355,8 @@ public class ReturnsController : Controller
             return View((object)claim);
         }
         var yeuCau = await _db.ReturnRequests
-            .Include(r => r.Product).Include(r => r.OrderDetail).ThenInclude(d => d!.Variant).Include(r => r.Order)
+            .Include(r => r.Product).ThenInclude(p => p.Images)
+            .Include(r => r.OrderDetail).ThenInclude(d => d!.Variant).Include(r => r.Order)
             .FirstOrDefaultAsync(r => r.Id == id);
         if (yeuCau is null) return NotFound();
         // SEC-05: nhu tren — Forbid() -> NotFound().
@@ -365,6 +375,7 @@ public class ReturnsController : Controller
             .AsQueryable();
         var queryBaoHanh = _db.WarrantyClaims
             .Include(w => w.Product).Include(w => w.Order).Include(w => w.User)
+            .Include(w => w.OrderDetail).ThenInclude(d => d!.Variant)
             .AsQueryable();
         if (!string.IsNullOrEmpty(trangThai))
         {

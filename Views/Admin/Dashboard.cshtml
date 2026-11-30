@@ -30,7 +30,7 @@
 <header class="market-heading order-heading">
     <div class="section-head">
         <h1>Dashboard cửa hàng</h1>
-        <a class="btn hero-buy" asp-action="TongQuan">Mở trang tổng hợp</a>
+        <a class="btn btn-secondary" asp-action="TongQuan">Xem nhanh dữ liệu</a>
     </div>
     <p>Theo dõi đơn hàng, doanh thu và tồn kho.</p>
 </header>
@@ -49,11 +49,11 @@
     </div>
     <div class="stat-card stat-card--don">
         <div class="value">@Model.DonChoXuLy</div>
-        <div class="label"><a asp-action="Orders">Đơn chờ xử lý</a></div>
+        <div class="label"><a asp-action="Orders" asp-route-trangThai="@OrderStatus.LocChoXuLy">Đơn chờ xử lý</a></div>
     </div>
     <div class="stat-card stat-card--don">
         <div class="value">@Model.DoiTraChoDuyet</div>
-        <div class="label"><a asp-controller="Returns" asp-action="AdminIndex">Đổi trả chờ duyệt</a></div>
+        <div class="label"><a asp-controller="Returns" asp-action="AdminIndex" asp-route-trangThai="Chờ duyệt">Đổi trả chờ duyệt</a></div>
     </div>
     <div class="stat-card stat-card--huy">
         <div class="value">@Model.SanPhamHetHang</div>

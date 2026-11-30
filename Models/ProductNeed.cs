@@ -11,6 +11,14 @@ public sealed record ProductNeed(string Key, string Title, string Departments, s
 
     public static ProductNeed? Find(string? key) => All.FirstOrDefault(need => need.Key == key);
 
+    public string[] SpecFields => Key switch
+    {
+        "chup-anh" => ["camera", "screen", "battery"],
+        "lam-viec" => ["chip", "memory", "graphics", "screen", "battery"],
+        "nghe-nhac" => ["battery", "feature"],
+        _ => []
+    };
+
     public string[] SpecsFor(Product product)
     {
         if (product.Specs is not { } specs) return [];

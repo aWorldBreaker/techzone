@@ -32,6 +32,8 @@
 .compare-table thead th:first-child { width: var(--compare-label); vertical-align: bottom; }
 .compare-table td { text-align: center; }
 .compare-table td + td { border-inline-start: 1px solid var(--color-border); }
+.compare-table .compare-relevant th { color: var(--color-primary-text); }
+.compare-table .compare-relevant td { background: var(--color-primary-ghost); }
 .compare-table tbody tr:last-child :is(td, th) { border-block-end: 0; }
 .compare-table .compare-group th {
   background: var(--market-green);

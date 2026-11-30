@@ -96,6 +96,11 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
             .WithMany()
             .HasForeignKey(r => r.OrderDetailId)
             .OnDelete(DeleteBehavior.NoAction);
+        builder.Entity<WarrantyClaim>()
+            .HasOne(w => w.OrderDetail)
+            .WithMany()
+            .HasForeignKey(w => w.OrderDetailId)
+            .OnDelete(DeleteBehavior.NoAction);
 
         // RefundRecord: bang hoan tien (Sprint 2 — Mang 4, B-9). Chi luu Id
         // (OrderId/ReturnRequestId), khong dat FK constraint de giu lich su

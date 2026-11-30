@@ -1,16 +1,38 @@
 @model TechZone.Models.Order
 @{
     ViewData["Title"] = $"Admin — Đơn #{Model.Id}";
-    // Dropdown chi hien trang thai hien tai + cac dich hop le (Sprint 1):
-    // server van ep buoc lai bang chuyen hop le trong OrderService.
-    string[] cacTrangThai = new[] { Model.TrangThai }
-        .Concat(TechZone.Models.OrderStatus.ChuyenTrangThaiHopLe[Model.TrangThai])
-        .Distinct().ToArray();
+    var trangThaiHopLe = OrderStatus.ChuyenTrangThaiHopLe.GetValueOrDefault(Model.TrangThai) ?? [];
+    var buocTiep = trangThaiHopLe.FirstOrDefault(t => t != OrderStatus.DaHuy);
+    var nhanBuocTiep = buocTiep switch
+    {
+        OrderStatus.DaXacNhan => "Xác nhận đơn",
+        OrderStatus.DangDongGoi => "Chuyển sang đóng gói",
+        OrderStatus.DangGiao => "Bàn giao vận chuyển",
+        OrderStatus.DaGiao => "Ghi nhận đã giao",
+        _ => null
+    };
+    var canThuCod = Model.PhuongThucTT == "COD" && Model.TrangThai == OrderStatus.DaGiao && !Model.DaThanhToan;
 }
 <header class="market-heading order-heading">
     <div class="section-head admin-order-title">
         <h1>Đơn hàng #@Model.Id</h1>
-        <partial name="_TrangThaiBadge" model="Model.TrangThai" />
+        <div class="admin-row-actions">
+            <partial name="_TrangThaiBadge" model="Model.TrangThai" />
+            @if (nhanBuocTiep is not null)
+            {
+                <form asp-action="DoiTrangThai" method="post">
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    <button type="submit" name="trangThaiMoi" value="@buocTiep" class="btn hero-buy">@nhanBuocTiep</button>
+                </form>
+            }
+            @if (canThuCod)
+            {
+                <form asp-action="XacNhanThuCod" method="post">
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    <button type="submit" class="btn hero-buy">Ghi nhận đã thu tiền COD</button>
+                </form>
+            }
+        </div>
     </div>
     <p>Ngày đặt @Model.NgayDat.ToString("dd/MM/yyyy HH:mm")</p>
 </header>
@@ -24,13 +46,6 @@
             }
             <p>Giao đến: @Model.DiaChiGiao</p>
             <p>Phương thức: @Model.PhuongThucTT · @(Model.DaThanhToan ? "Đã thanh toán" : "Chưa thanh toán")</p>
-            @if (Model.PhuongThucTT == "COD" && Model.TrangThai == OrderStatus.DaGiao && !Model.DaThanhToan)
-            {
-                <form asp-action="XacNhanThuCod" method="post">
-                    <input type="hidden" name="id" value="@Model.Id" />
-                    <button type="submit" class="btn btn-secondary">Ghi nhận đã thu tiền COD</button>
-                </form>
-            }
         </section>
 
         <section class="card">
@@ -65,19 +80,19 @@
     </aside>
 </div>
 
-<form asp-action="DoiTrangThai" method="post" class="card admin-order-edit mt">
-    <h2>Xử lý đơn hàng</h2>
-    <input type="hidden" name="id" value="@Model.Id" />
-    <div class="form-group">
-        <label for="trangThaiMoi">Đổi trạng thái</label>
-        <select id="trangThaiMoi" name="trangThaiMoi" class="form-control" asp-items="@(new SelectList(cacTrangThai, Model.TrangThai))"></select>
-    </div>
+<div class="mt">
     <div class="admin-row-actions">
-        <button type="submit" class="btn btn-primary">Cập nhật trạng thái</button>
         <a asp-action="Orders" class="btn btn-secondary">Về danh sách đơn</a>
+        @if (trangThaiHopLe.Contains(OrderStatus.DaHuy))
+        {
+            <form asp-action="DoiTrangThai" method="post">
+                <input type="hidden" name="id" value="@Model.Id" />
+                <button type="submit" name="trangThaiMoi" value="@OrderStatus.DaHuy" class="btn btn-danger"
+                        onclick="return confirm('Hủy đơn và hoàn lại tồn kho?');">Hủy đơn</button>
+            </form>
+        }
     </div>
-    <p class="text-muted">Hủy đơn sẽ hoàn lại tồn kho cho các sản phẩm trong đơn.</p>
-</form>
+</div>
 
 @* SEC-02 + SEC-04 — Mã tra cứu đơn khách vãng lai: chỉ hiện cho đơn vãng lai.
    DB chi luu SHA-256 hash nen KHONG hien duoc ma goc; chi hien trang thai

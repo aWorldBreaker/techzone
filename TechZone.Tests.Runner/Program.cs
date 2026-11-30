@@ -13,6 +13,9 @@ using Xunit;
 using Xunit.Abstractions;
 using TechZone.Tests;
 
+if (args.FirstOrDefault() == "do-an")
+    return await ThesisDemo.RunAsync(args.Skip(1).ToArray());
+
 var output = new ConsoleOutputHelper();
 var assembly = typeof(MigrationTests).Assembly;
 var testTypes = assembly.GetTypes()

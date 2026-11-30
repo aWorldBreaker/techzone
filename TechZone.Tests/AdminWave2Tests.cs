@@ -281,6 +281,38 @@ public class AdminWave2Tests
     }
 
     [Fact]
+    public async Task Orders_ChoXuLy_KhopDashboardVaCsv()
+    {
+        var db = TempDbPath();
+        try
+        {
+            using var services = BuildServices(db);
+            using var scope = services.CreateScope();
+            var ctx = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            await ctx.Database.MigrateAsync();
+            var all = OrderStatus.Timeline.Append(OrderStatus.DaHuy)
+                .Select(status => new Order { TrangThai = status, NgayDat = DateTime.Today, DiaChiGiao = "Khách test" })
+                .ToArray();
+            ctx.Orders.AddRange(all);
+            await ctx.SaveChangesAsync();
+
+            var admin = new AdminController(ctx, null!, scope.ServiceProvider.GetRequiredService<OrderService>());
+            var dashboard = Assert.IsType<DashboardViewModel>(Assert.IsType<ViewResult>(await admin.Dashboard()).Model);
+            var list = Assert.IsType<List<Order>>(Assert.IsType<ViewResult>(
+                await admin.Orders(OrderStatus.LocChoXuLy, null, null)).Model);
+            var ids = all.Take(3).Select(order => order.Id).Order().ToArray();
+            Assert.Equal(ids, list.Select(order => order.Id).Order());
+            Assert.Equal(ids.Length, dashboard.DonChoXuLy);
+
+            var csv = Assert.IsType<FileContentResult>(await admin.XuatCsvDonHang(OrderStatus.LocChoXuLy, null));
+            var rows = System.Text.Encoding.UTF8.GetString(csv.FileContents)
+                .Split('\n', StringSplitOptions.RemoveEmptyEntries).Skip(1);
+            Assert.Equal(ids, rows.Select(row => int.Parse(row.Split(',')[0])).Order());
+        }
+        finally { DeleteDb(db); }
+    }
+
+    [Fact]
     public async Task Vouchers_TimTheoMa_PhanTrang()
     {
         var db = TempDbPath();

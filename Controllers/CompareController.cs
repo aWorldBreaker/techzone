@@ -36,7 +36,7 @@ public class CompareController : Controller
     private void Luu(List<int> ids) =>
         HttpContext.Session.SetString(SessionKey, JsonSerializer.Serialize(ids));
 
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> Index(string? nhuCau = null)
     {
         var ids = LayDanhSach();
         var list = await _db.Products.AsNoTracking()
@@ -51,6 +51,7 @@ public class CompareController : Controller
             .Where(p => ids.Contains(p.Id))
             .ToListAsync();
         ViewBag.GiaHieuDung = await _gia.TinhGiaDanhMucAsync(list, DateTime.Now);
+        ViewBag.NhuCau = ProductNeed.Find(nhuCau);
         // Where khong dam bao thu tu: sap lai theo thu tu da them.
         var sapXep = ids.Select(id => list.FirstOrDefault(p => p.Id == id))
             .Where(p => p is not null).Cast<Product>().ToList();
@@ -59,7 +60,7 @@ public class CompareController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Add(int productId, string? returnUrl = null)
+    public async Task<IActionResult> Add(int productId, string? returnUrl = null, string? nhuCau = null)
     {
         var product = await _db.Products.FindAsync(productId);
         if (product is null) return NotFound();
@@ -72,7 +73,7 @@ public class CompareController : Controller
             {
                 TempData[returnToCatalog ? "CatalogCompareStatus" : "Error"] =
                     $"Chỉ so sánh tối đa {ToiDa} sản phẩm. Hãy bỏ bớt một sản phẩm rồi thêm lại.";
-                return VeDanhSach(returnToCatalog, returnUrl);
+                return VeDanhSach(returnToCatalog, returnUrl, nhuCau);
             }
             ids.Add(productId);
             Luu(ids);
@@ -82,28 +83,31 @@ public class CompareController : Controller
         {
             TempData["CatalogCompareStatus"] = $"{product.Ten} đã có trong bảng so sánh.";
         }
-        return VeDanhSach(returnToCatalog, returnUrl);
+        return VeDanhSach(returnToCatalog, returnUrl, nhuCau);
     }
 
-    private IActionResult VeDanhSach(bool returnToCatalog, string? returnUrl) => returnToCatalog
+    private IActionResult VeDanhSach(bool returnToCatalog, string? returnUrl, string? nhuCau) => returnToCatalog
         ? LocalRedirect(returnUrl!)
-        : RedirectToAction(nameof(Index));
+        : VeBangSoSanh(nhuCau);
+
+    private IActionResult VeBangSoSanh(string? nhuCau) =>
+        RedirectToAction(nameof(Index), new { NhuCau = ProductNeed.Find(nhuCau)?.Key });
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public IActionResult Remove(int productId)
+    public IActionResult Remove(int productId, string? nhuCau = null)
     {
         var ids = LayDanhSach();
         ids.Remove(productId);
         Luu(ids);
-        return RedirectToAction(nameof(Index));
+        return VeBangSoSanh(nhuCau);
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public IActionResult XoaHet()
+    public IActionResult XoaHet(string? nhuCau = null)
     {
         HttpContext.Session.Remove(SessionKey);
-        return RedirectToAction(nameof(Index));
+        return VeBangSoSanh(nhuCau);
     }
 }

@@ -183,7 +183,7 @@ html:has(.admin-body) { --sticky-offset: 5rem; }
 .admin-record-list .product-thumb { object-fit: contain; background: var(--market-photo); }
 .admin-record-code { display: block; font-size: .8125rem; font-weight: 500; }
 .admin-money { color: var(--color-accent); font-variant-numeric: tabular-nums; }
-.admin-row-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.admin-row-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
 .admin-quick-stock .table { border-block-start-color: var(--color-accent); }
 
 @container (width < 49rem) {
@@ -229,8 +229,6 @@ html:has(.admin-body) { --sticky-offset: 5rem; }
 .admin-order-summary .summary-row { gap: var(--space-sm); }
 .admin-order-summary .summary-row.total { border-block-start: 1px dashed var(--color-control-border); }
 .admin-order-summary .total > :last-child { color: var(--color-accent); }
-.admin-order-edit .form-group { max-width: 25rem; }
-.admin-order-edit .admin-row-actions > * { flex: 0 1 auto; }
 .order-drawer-head { background: var(--market-rail); color: var(--market-on-canopy); }
 .order-drawer-head .btn { color: var(--market-on-canopy); border-color: var(--market-on-canopy-muted); }
 .order-drawer-head .btn:hover { background: var(--market-canopy); }
@@ -257,7 +255,7 @@ html:has(.admin-body) { --sticky-offset: 5rem; }
 .admin-editor .admin-form-card { background: var(--color-muted); border-radius: var(--radius-panel); padding: .6rem 1rem 1rem; }
 .admin-editor .admin-form-card > legend { color: var(--color-primary-text); }
 .admin-editor .admin-form-card .form-group label:not(:first-child) { margin-block-start: .65rem; }
-.admin-editor .form-control { min-inline-size: 0; min-block-size: 2.75rem; }
+:is(.admin-editor, .admin-form-card, .admin-record-list) .form-control { min-inline-size: 0; min-block-size: 2.75rem; }
 .admin-inline-fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .55fr) auto; gap: .65rem; align-items: end; }
 .admin-inline-fields .form-group { min-inline-size: 0; margin: 0; }
 .admin-inline-fields :is(label, .form-control) { min-inline-size: 0; }

@@ -20,7 +20,7 @@
                     <div class="service-actions">
                         @if (Model.BaoHanh)
                         {
-                            <a asp-action="Warranty" asp-route-orderId="@Model.Order.Id" asp-route-productId="@dong.ProductId" class="btn btn-primary">Bảo hành</a>
+                            <a asp-action="Warranty" asp-route-orderId="@Model.Order.Id" asp-route-orderDetailId="@dong.Id" class="btn btn-primary">Bảo hành</a>
                             <a asp-action="Create" asp-route-orderId="@Model.Order.Id" asp-route-orderDetailId="@dong.Id" class="btn btn-secondary">Đổi trả</a>
                         }
                         else
@@ -28,7 +28,7 @@
                             <a asp-action="Create" asp-route-orderId="@Model.Order.Id" asp-route-orderDetailId="@dong.Id" class="btn btn-primary">Đổi trả</a>
                             @if (Model.Order.TrangThai == OrderStatus.DaGiao)
                             {
-                                <a asp-action="Warranty" asp-route-orderId="@Model.Order.Id" asp-route-productId="@dong.ProductId" class="btn btn-secondary">Bảo hành</a>
+                                <a asp-action="Warranty" asp-route-orderId="@Model.Order.Id" asp-route-orderDetailId="@dong.Id" class="btn btn-secondary">Bảo hành</a>
                             }
                         }
                     </div>

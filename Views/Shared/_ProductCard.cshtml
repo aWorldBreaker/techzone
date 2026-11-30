@@ -10,7 +10,7 @@
     var compareReturnUrl = ViewData["CompareReturnUrl"] as string;
 }
 <article class="product-card">
-    <a asp-controller="Products" asp-action="Details" asp-route-id="@Model.Id" class="product-image">
+    <a asp-controller="Products" asp-action="Details" asp-route-id="@Model.Id" asp-route-NhuCau="@need?.Key" class="product-image">
         <img src="@Model.AnhDaiDien" alt="@Model.Ten" loading="lazy" />
         @if (giam > 0)
         {
@@ -18,7 +18,7 @@
         }
     </a>
     <div class="product-info">
-        <h3><a asp-controller="Products" asp-action="Details" asp-route-id="@Model.Id">@Model.Ten</a></h3>
+        <h3><a asp-controller="Products" asp-action="Details" asp-route-id="@Model.Id" asp-route-NhuCau="@need?.Key">@Model.Ten</a></h3>
         <p class="product-price price-tag">
             <strong class="price-amount">@giaBan.ToString("N0")đ</strong>
             @if (giaBan < Model.Gia)

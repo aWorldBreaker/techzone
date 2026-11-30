@@ -6,3 +6,4 @@ obj/
 *.db.bak
 appsettings.Development.json
 .vs/
+artifacts/do-an/

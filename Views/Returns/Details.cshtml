@@ -2,16 +2,17 @@
 @{
     var yeuCau = Model switch
     {
-        TechZone.Models.ReturnRequest r => (r.Id, r.OrderId, Ten: "Đổi trả", SanPham: r.Product.Ten,
+        TechZone.Models.ReturnRequest r => (r.Id, r.OrderId, Ten: "Đổi trả", SanPham: r.Product,
             PhienBan: r.OrderDetail?.Variant?.TenBienThe, Nhan: "Lý do đổi trả", NoiDung: r.LyDo, r.AnhUrl, r.NgayTao, r.TrangThai),
-        TechZone.Models.WarrantyClaim w => (w.Id, w.OrderId, Ten: "Bảo hành", SanPham: w.Product.Ten,
-            PhienBan: (string?)null, Nhan: "Mô tả lỗi", NoiDung: w.MoTaLoi, AnhUrl: (string?)null, w.NgayTao, w.TrangThai),
+        TechZone.Models.WarrantyClaim w => (w.Id, w.OrderId, Ten: "Bảo hành", SanPham: w.Product,
+            PhienBan: w.OrderDetail?.Variant?.TenBienThe, Nhan: "Mô tả lỗi", NoiDung: w.MoTaLoi, AnhUrl: (string?)null, w.NgayTao, w.TrangThai),
         _ => throw new InvalidOperationException("Loại yêu cầu không hợp lệ.")
     };
     ViewData["Title"] = $"Yêu cầu {yeuCau.Ten.ToLowerInvariant()} #{yeuCau.Id}";
     var quanTri = User.IsInRole("Admin");
     if (quanTri) { Layout = "_AdminLayout"; }
     var trangDanhSach = quanTri ? "AdminIndex" : "Index";
+    var cacBuoc = yeuCau.TrangThai == "Từ chối" ? new[] { "Chờ duyệt", "Từ chối" } : new[] { "Chờ duyệt", "Đã duyệt", "Hoàn thành" };
 }
 
 <header class="market-heading order-heading">
@@ -38,8 +39,18 @@
     </section>
     <aside class="card market-receipt service-card @(quanTri ? "admin-editor" : null)">
         <h2>Sản phẩm liên quan</h2>
-        <p><strong>@yeuCau.SanPham</strong> @yeuCau.PhienBan</p>
+        <div class="service-product">
+            <img src="@yeuCau.SanPham.AnhDaiDien" alt="" width="56" height="56" />
+            <div><strong>@yeuCau.SanPham.Ten</strong><div class="text-muted">@yeuCau.PhienBan</div></div>
+        </div>
         <a asp-controller="@(quanTri ? "Admin" : "Orders")" asp-action="@(quanTri ? "OrderDetails" : "Details")" asp-route-id="@yeuCau.OrderId" class="btn btn-secondary">Xem đơn #@yeuCau.OrderId</a>
+        <h3 class="mt">Tiến độ yêu cầu</h3>
+        <ol class="service-progress">
+            @foreach (var buoc in cacBuoc)
+            {
+                <li aria-current="@(buoc == yeuCau.TrangThai ? "step" : null)">@buoc</li>
+            }
+        </ol>
     </aside>
 </div>
 

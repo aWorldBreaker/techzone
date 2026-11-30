@@ -40,11 +40,15 @@
     var giaLon = document.querySelector('.price-big');
     var giaGach = document.querySelector('.price-old');
     var traGop = document.querySelectorAll('.detail-buy [data-installment]');
+    var boNho = document.querySelectorAll('[data-spec-value="memory"]');
     if (!selectVariant || !giaLon) return;
 
     function capNhatGia() {
         var luaChon = selectVariant.options[selectVariant.selectedIndex];
         if (!luaChon) return;
+        boNho.forEach(function (o) {
+            o.textContent = luaChon.dataset.memory;
+        });
         var gia = parseFloat(luaChon.getAttribute('data-gia') || '');
         var giaGoc = parseFloat(luaChon.getAttribute('data-gia-goc') || '');
         if (isNaN(gia)) return; // Khong co data-gia (vd render truc tiep khong qua controller): giu gia server.

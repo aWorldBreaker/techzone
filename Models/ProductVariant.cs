@@ -24,6 +24,12 @@ public class ProductVariant
     [Required, MaxLength(100)]
     public string TenBienThe { get; set; } = string.Empty;
 
+    [MaxLength(50)]
+    public string? Ram { get; set; }
+
+    [MaxLength(50)]
+    public string? Rom { get; set; }
+
     [Column(TypeName = "decimal(18,0)")]
     public decimal GiaThem { get; set; }
 

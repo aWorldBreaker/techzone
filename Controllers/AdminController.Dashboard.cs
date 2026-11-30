@@ -78,7 +78,7 @@ public partial class AdminController
             KhachMoiThang = khachMoiThang,
             DoanhThuTuanTruoc = doanhThuTuanTruoc,
             TiLeDoiTuan = doanhThuTuanTruoc == 0 ? null : (doanhThuTuan - doanhThuTuanTruoc) / doanhThuTuanTruoc,
-            DonChoXuLy = DemTrangThai(OrderStatus.ChoXacNhan) + DemTrangThai(OrderStatus.DaXacNhan) + DemTrangThai(OrderStatus.DangDongGoi),
+            DonChoXuLy = OrderStatus.NhomChoXuLy.Sum(DemTrangThai),
             DonDaHuy = DemTrangThai(OrderStatus.DaHuy),
             // Dot 2 (B5): doanh thu hom nay = muc cuoi cua bang 30 ngay (da
             // co san, khong them query); gia tri don TB tu donThang da load.

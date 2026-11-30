@@ -5,7 +5,7 @@
         (Key: "doitra", Title: "Đổi trả", Label: "Lý do đổi trả",
             Items: Model.DoiTra.Select(r => (r.Id, r.OrderId, r.NgayTao, r.TrangThai, r.User, Ten: r.Product.Ten, BienThe: r.OrderDetail?.Variant?.TenBienThe, NoiDung: r.LyDo))),
         (Key: "baohanh", Title: "Bảo hành", Label: "Mô tả lỗi",
-            Items: Model.BaoHanh.Select(w => (w.Id, w.OrderId, w.NgayTao, w.TrangThai, w.User, Ten: w.Product.Ten, BienThe: (string?)null, NoiDung: w.MoTaLoi)))
+            Items: Model.BaoHanh.Select(w => (w.Id, w.OrderId, w.NgayTao, w.TrangThai, w.User, Ten: w.Product.Ten, BienThe: w.OrderDetail?.Variant?.TenBienThe, NoiDung: w.MoTaLoi)))
     };
 }
 

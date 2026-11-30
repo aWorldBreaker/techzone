@@ -18,7 +18,8 @@
     var drawings = hero is null ? candidates : candidates.Prepend(hero).DistinctBy(p => p.Id).ToList();
 }
 <section class="blueprint home-blueprint" aria-labelledby="need-title">
-    <h1 id="need-title">Xem rõ thông số trước khi chọn</h1>
+    <div class="home-finder">
+    <h1 id="need-title">Tìm thiết bị hợp nhu cầu</h1>
     <form id="need-finder" class="need-finder" asp-controller="Products" asp-action="Index" method="get" asp-antiforgery="false">
         <fieldset>
             <legend>Nhu cầu</legend>
@@ -60,72 +61,33 @@
             </a>
         </template>
     }
-    <div data-home-drawings>
+    </div>
+    <div class="home-feature" data-home-drawings>
         @foreach (var p in drawings)
         {
             var slug = danhMuc.FirstOrDefault(c => c.Id == p.CategoryId)?.Slug;
             var spec = p.Specs;
-            (string Label, string? Value, int X, int Y)[] fields = slug switch
+            (string Label, string? Value)[] fields = slug switch
             {
-                "laptop" => [("Màn hình", spec?.ManHinh, 300, 92), ("Chip", spec?.Chip, 433, 177),
-                    ("RAM", spec?.Ram, 282, 181), ("Pin", spec?.Pin, 390, 189)],
-                "tablet" => [("Màn hình", spec?.ManHinh, 295, 90), ("Chip", spec?.Chip, 423, 103),
-                    ("RAM", spec?.Ram, 293, 150), ("Pin", spec?.Pin, 424, 151)],
-                "tai-nghe" => [("Pin", spec?.Pin, 279, 166),
-                    ("Tính năng", spec?.ThongSoKhac?.Split(", ", StringSplitOptions.RemoveEmptyEntries).FirstOrDefault(), 446, 153)],
-                "dien-thoai" => [("Camera", spec?.Camera, 360, 31), ("Màn hình", spec?.ManHinh, 389, 80),
-                    ("Chip", spec?.Chip, 330, 141), ("Pin", spec?.Pin, 385, 177)],
+                "laptop" or "tablet" => [("Màn hình", spec?.ManHinh), ("Chip", spec?.Chip), ("RAM", spec?.Ram)],
+                "tai-nghe" => [("Pin", spec?.Pin),
+                    ("Tính năng", spec?.ThongSoKhac?.Split(", ", StringSplitOptions.RemoveEmptyEntries).FirstOrDefault())],
+                "dien-thoai" => [("Camera", spec?.Camera), ("Màn hình", spec?.ManHinh), ("Pin", spec?.Pin)],
                 _ => []
             };
-            var notes = fields.Select((field, index) => (field.Label, field.Value, field.X, field.Y, Position: index))
-                .Where(field => !string.IsNullOrWhiteSpace(field.Value)).ToList();
-            var shapes = slug switch
-            {
-                "laptop" => new[] { "M248 35H472Q484 35 484 47V167H236V47Q236 35 248 35Z", "M248 48H472V154H248Z", "M236 167H484L522 197Q522 205 512 205H208Q198 205 198 197Z", "M329 185H391L401 194H319Z" },
-                "tai-nghe" => new[] { "M267 135V111a93 93 0 0 1 186 0v24h-13v-24a80 80 0 0 0-160 0v24Z", "M269 125h23q12 0 12 15v34q0 15-12 15h-23q-13 0-13-15v-34q0-15 13-15Z", "M428 125h23q13 0 13 15v34q0 15-13 15h-23q-12 0-12-15v-34q0-15 12-15Z" },
-                "tablet" => new[] { "M249 38H471Q483 38 483 50V183Q483 195 471 195H249Q237 195 237 183V50Q237 38 249 38Z", "M250 52H470V181H250Z" },
-                "dien-thoai" => new[] { "M322 12H398Q414 12 414 28V202Q414 218 398 218H322Q306 218 306 202V28Q306 12 322 12Z", "M323 20H397Q406 20 406 30V200Q406 210 397 210H323Q314 210 314 200V30Q314 20 323 20Z", "M350 27h20a4 4 0 0 1 0 8h-20a4 4 0 0 1 0-8Z" },
-                _ => Array.Empty<string>()
-            };
+            var notes = fields.Where(field => !string.IsNullOrWhiteSpace(field.Value)).ToList();
+            var isInitial = p.Id == (hero?.Id ?? drawings[0].Id);
             var price = giaHieuDung.GetValueOrDefault(p.Id, p.GiaBan);
-            <article class="hero-product" data-drawing="@p.Id" data-initial="@(p.Id == (hero?.Id ?? drawings[0].Id) ? "true" : null)" hidden="@(p.Id != (hero?.Id ?? drawings[0].Id))">
+            <article class="hero-product" data-drawing="@p.Id" data-initial="@(isInitial ? "true" : null)" hidden="@(!isInitial)">
                 <figure class="hero-figure">
-                    @if (shapes.Length > 0)
-                    {
-                        <svg class="hero-drawing" viewBox="0 0 720 230" role="img" aria-label="Bản vẽ minh họa @p.Ten. @string.Join(". ", notes.Select(n => $"{n.Label}: {n.Value}"))">
-                            @for (var i = 0; i < shapes.Length; i++)
-                            {
-                                <path d="@shapes[i]" class="drawing-fill" />
-                                <path d="@shapes[i]" class="drawing-stroke" pathLength="1" style="--i:@i" />
-                            }
-                            @for (var i = 0; i < notes.Count; i++)
-                            {
-                                var note = notes[i];
-                                var left = note.Position % 2 == 0;
-                                var endX = left ? 0 : 720;
-                                var bendX = left ? 170 : 550;
-                                var endY = note.Position < 2 ? 58 : 172;
-                                <g class="drawing-annotation" style="--i:@i">
-                                    <path class="drawing-leader" d="@($"M{note.X} {note.Y} H{bendX} L{bendX + (left ? -24 : 24)} {endY} H{endX}")" pathLength="1" />
-                                    <circle class="drawing-zone" cx="@note.X" cy="@note.Y" r="14" pathLength="1" />
-                                    <circle class="drawing-zone drawing-center" cx="@note.X" cy="@note.Y" r="2.5" pathLength="1" />
-                                </g>
-                            }
-                        </svg>
-                        <figcaption>Bản vẽ minh họa</figcaption>
-                    }
-                    else
-                    {
-                        <img src="@p.AnhDaiDien" alt="@p.Ten" width="480" height="230" loading="@(p.Id == hero?.Id ? "eager" : "lazy")" />
-                    }
+                    <img src="@p.AnhDaiDien" alt="@p.Ten" width="480" height="280"
+                         loading="@(isInitial ? "eager" : "lazy")" fetchpriority="@(isInitial ? "high" : null)" />
                     @if (notes.Count > 0)
                     {
                         <dl class="hero-annotations">
-                            @for (var i = 0; i < notes.Count; i++)
+                            @foreach (var note in notes)
                             {
-                                var note = notes[i];
-                                <div class="drawing-note @(note.Position % 2 == 0 ? "drawing-note-start" : "drawing-note-end")"
-                                     style="--i:@i;--note-row:@(note.Position / 2 + 1)">
+                                <div class="hero-spec">
                                     <dt>@note.Label</dt><dd>@note.Value</dd>
                                 </div>
                             }
@@ -144,14 +106,13 @@
                         <strong class="price-amount">@price.ToString("N0")đ</strong>
                         @if (price < p.Gia) { <s>@p.Gia.ToString("N0")đ</s> }
                     </div>
-                    <a class="btn btn-secondary" asp-controller="Products" asp-action="Details" asp-route-id="@p.Id" data-hero-link>Xem @p.Ten</a>
+                    <a class="btn btn-secondary" asp-controller="Products" asp-action="Details" asp-route-id="@p.Id"
+                       aria-label="Xem chi tiết @p.Ten" data-hero-link>Xem chi tiết</a>
                 </div>
             </article>
         }
     </div>
 </section>
-
-<p class="home-promise">Khám phá @ViewBag.TongSanPham sản phẩm chính hãng từ @ViewBag.TongHang hãng trong @ViewBag.TongDanhMuc danh mục, bảo hành 24 tháng và trả góp 0% (giả lập).</p>
 
 <section class="section home-categories" aria-labelledby="category-title">
     <div class="section-head"><h2 id="category-title">Danh mục</h2><a asp-controller="Products" asp-action="Index">Xem tất cả ngành hàng</a></div>
@@ -160,10 +121,12 @@
         {
             var representative = c.Products.OrderByDescending(p => p.LuotBan).ThenBy(p => p.Id).FirstOrDefault();
             <li>
-                <a asp-controller="Products" asp-action="Index" asp-route-CategoryId="@c.Id">
-                    <span class="category-image">
-                        @if (representative is not null) { <img src="@representative.AnhDaiDien" alt="" width="96" height="72" loading="lazy" /> }
-                    </span>
+                <a asp-controller="Products" asp-action="Index" asp-route-CategoryId="@c.Id"
+                   class="@(representative is null ? "category-empty" : null)">
+                    @if (representative is not null)
+                    {
+                        <span class="category-image"><img src="@representative.AnhDaiDien" alt="" width="96" height="72" loading="lazy" /></span>
+                    }
                     <span>@c.Ten</span>
                 </a>
             </li>

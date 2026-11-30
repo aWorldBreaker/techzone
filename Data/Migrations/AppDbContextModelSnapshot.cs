@@ -943,6 +943,14 @@ namespace TechZone.Data.Migrations
                     b.Property<int>("ProductId")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("Ram")
+                        .HasMaxLength(50)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Rom")
+                        .HasMaxLength(50)
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("TenBienThe")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -1176,6 +1184,9 @@ namespace TechZone.Data.Migrations
                     b.Property<DateTime>("NgayTao")
                         .HasColumnType("TEXT");
 
+                    b.Property<int?>("OrderDetailId")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int>("OrderId")
                         .HasColumnType("INTEGER");
 
@@ -1191,6 +1202,8 @@ namespace TechZone.Data.Migrations
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("OrderDetailId");
 
                     b.HasIndex("OrderId");
 
@@ -1613,6 +1626,11 @@ namespace TechZone.Data.Migrations
 
             modelBuilder.Entity("TechZone.Models.WarrantyClaim", b =>
                 {
+                    b.HasOne("TechZone.Models.OrderDetail", "OrderDetail")
+                        .WithMany()
+                        .HasForeignKey("OrderDetailId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
                     b.HasOne("TechZone.Models.Order", "Order")
                         .WithMany()
                         .HasForeignKey("OrderId")
@@ -1630,6 +1648,8 @@ namespace TechZone.Data.Migrations
                         .HasForeignKey("UserId");
 
                     b.Navigation("Order");
+
+                    b.Navigation("OrderDetail");
 
                     b.Navigation("Product");
 

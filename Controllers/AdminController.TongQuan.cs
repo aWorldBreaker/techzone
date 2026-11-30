@@ -77,6 +77,7 @@ public partial class AdminController
                     .OrderByDescending(r => r.NgayTao).ThenByDescending(r => r.Id).Take(GioiHanTongQuan).ToListAsync();
                 vm.BaoHanhChoDuyet = await _db.WarrantyClaims.AsNoTracking()
                     .Include(w => w.Product).Include(w => w.Order).Include(w => w.User)
+                    .Include(w => w.OrderDetail).ThenInclude(d => d!.Variant)
                     .Where(w => w.TrangThai == "Chờ duyệt")
                     .OrderByDescending(w => w.NgayTao).ThenByDescending(w => w.Id).Take(GioiHanTongQuan).ToListAsync();
                 break;

@@ -22,15 +22,19 @@
     }
     else
     {
-        var product = (TechZone.Models.Product)ViewBag.Product;
+        var detail = (TechZone.Models.OrderDetail)ViewBag.OrderDetail;
         <form asp-action="Warranty" method="post" class="card tracking-card service-card">
             <h2>Thông tin bảo hành</h2>
-            <p><strong>@product.Ten</strong></p>
+            <div class="service-product">
+                <img src="@detail.Product.AnhDaiDien" alt="" width="56" height="56" />
+                <div><strong>@detail.Product.Ten</strong><div class="text-muted">@detail.Variant?.TenBienThe</div></div>
+            </div>
             <input type="hidden" asp-for="OrderId" />
             <input type="hidden" asp-for="ProductId" />
+            <input type="hidden" asp-for="OrderDetailId" />
             <div class="form-group">
                 <label asp-for="MoTaLoi">Mô tả lỗi</label>
-                <textarea asp-for="MoTaLoi" class="form-control" rows="4" required></textarea>
+                <textarea asp-for="MoTaLoi" class="form-control" rows="4" maxlength="1000" required></textarea>
                 <span asp-validation-for="MoTaLoi" class="text-danger"></span>
             </div>
             <div class="service-actions">

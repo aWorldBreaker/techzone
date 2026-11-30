@@ -1,0 +1,19 @@
+@model IReadOnlyList<TechZone.Models.CartLineViewModel>
+
+<ul class="receipt-items">
+    @foreach (var line in Model)
+    {
+        <li class="summary-row">
+            <img src="@line.Product.AnhDaiDien" alt="" width="40" height="40" />
+            <div>
+                @line.Product.Ten
+                @if (line.Variant is not null)
+                {
+                    <small>@line.Variant.TenBienThe</small>
+                }
+                <small>Số lượng @line.SoLuong</small>
+            </div>
+            <span>@line.ThanhTien.ToString("N0")đ</span>
+        </li>
+    }
+</ul>

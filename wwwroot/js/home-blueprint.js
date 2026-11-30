@@ -24,26 +24,25 @@
         );
         const status = document.createElement('p');
         status.textContent = matches.length
-            ? matches.length + ' sản phẩm phù hợp trong các gợi ý trên trang'
+            ? matches.length + ' gợi ý phù hợp. Mở danh sách để xem đầy đủ.'
             : 'Không có sản phẩm phù hợp trong các gợi ý. Thử tăng ngân sách hoặc mở danh sách sản phẩm.';
         const list = document.createElement('ul');
-        matches.slice(0, 3).forEach(option => {
+        matches.slice(1, 3).forEach(option => {
             const item = document.createElement('li');
             item.append(option.content.cloneNode(true));
             setNeed(item.querySelector('a'), need);
             list.append(item);
         });
         suggestions.replaceChildren(status);
-        if (matches.length) suggestions.append(list);
+        if (list.childElementCount) suggestions.append(list);
 
-        const selected = drawings.find(drawing => drawing.dataset.drawing === matches[0]?.dataset.suggestion)
-            || (!need && max === Infinity ? original : null);
+        const selected = drawings.find(drawing => drawing.dataset.drawing === matches[0]?.dataset.suggestion) || original;
         drawings.forEach(drawing => {
             const wasHidden = drawing.hidden;
             drawing.hidden = drawing !== selected;
             if (drawing.hidden) drawing.classList.remove('is-drawing', 'is-dropping');
             else {
-                setNeed(drawing.querySelector('[data-hero-link]'), need);
+                setNeed(drawing.querySelector('[data-hero-link]'), matches.length ? need : null);
                 if (wasHidden) drawing.classList.add('is-drawing');
             }
         });

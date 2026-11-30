@@ -1,0 +1,67 @@
+# TechZone — Kịch bản bảo vệ và nghiệm thu
+
+## Chuẩn bị bản chạy
+
+Chạy các lệnh PowerShell từ thư mục gốc của TechZone. Đặt hai mật khẩu dành riêng cho tài khoản thử. Công cụ tạo SQLite mới và báo lỗi nếu đường dẫn đã có file.
+
+```powershell
+$env:DemoAccounts__AdminPassword = '<mat-khau-admin-demo>'
+$env:DemoAccounts__CustomerPassword = '<mat-khau-khach-demo>'
+$env:DemoAccounts__Enabled = 'true'
+$env:ASPNETCORE_ENVIRONMENT = 'Development'
+$env:Logging__LogLevel__Default = 'Warning'
+$tzDemoDir = Join-Path (Get-Location) 'artifacts/do-an/trinh-dien'
+$tzDemoDb = Join-Path $tzDemoDir 'demo.db'
+$tzLoadDb = Join-Path $tzDemoDir 'load.db'
+
+dotnet run --project TechZone.Tests.Runner -c Release -- do-an seed $tzDemoDb demo
+dotnet run --project TechZone.Tests.Runner -c Release -- do-an seed $tzLoadDb load
+
+$env:ConnectionStrings__DefaultConnection = "Data Source=$tzDemoDb"
+dotnet run --project TechZone.csproj -c Release --no-launch-profile --urls http://127.0.0.1:5881
+```
+
+Tài khoản mặc định là `khach@techzone.vn` và `admin@techzone.vn`. Có thể đặt `DemoAccounts__CustomerEmail` và `DemoAccounts__AdminEmail` trước khi tạo dữ liệu. Dùng cùng cấu hình tài khoản khi khởi động app.
+
+## Kịch bản bảo vệ
+
+1. Đăng nhập khách. Chọn **Chụp ảnh** và **25 triệu** trên trang chủ. Thêm Xiaomi 15 5G và Samsung Galaxy A55 5G vào so sánh. Hàng camera, màn hình và pin ở đầu phần cấu hình.
+2. Mở Xiaomi và chọn **Đen / 512GB**. Đối chiếu bộ nhớ trên ảnh và trong bảng thông số. Thêm vào giỏ, áp dụng `TECHZONE500` rồi đặt **COD**. Ghi lại mã đơn và tổng ở xác nhận đơn. Trên mobile, tổng và phiên bản hiện ở đầu checkout.
+3. Đăng nhập Admin. Mở **Đơn chờ xử lý**, tìm đúng mã đơn và lần lượt xác nhận, đóng gói, bàn giao vận chuyển, ghi nhận đã giao và ghi nhận đã thu COD.
+4. Trở lại tài khoản khách. Mở đơn đã giao, xem đường vào bảo hành, rồi gửi một yêu cầu đổi trả cho đúng dòng 512 GB. Admin duyệt và chuyển yêu cầu sang **Hoàn thành**. Khách mở yêu cầu để đối chiếu lại ảnh, phiên bản và tiến độ.
+
+Lần nghiệm thu đã chạy trọn vòng với **đơn #4** và **yêu cầu #2**. Tổng thanh toán trên giỏ, checkout, đơn khách và Admin khớp **15.170.200đ**. Sau khi thu COD và duyệt đổi trả, Admin báo một khoản hoàn giả lập cùng số tiền.
+
+## Kiểm tra hồi quy
+
+- Build Release thành công với 0 cảnh báo. Bộ `TechZone.Tests` đạt **293/293**, lưu trong `tests/TechZone-Release.trx`. Các ca chính gồm voucher hết hạn giữa GET và POST, giữ dữ liệu giao hàng khi báo lỗi, POST lại dùng cùng khóa đặt hàng, và năm phiên tranh đúng một sản phẩm cuối.
+- Kiểm tra migration trên SQLite mới và bản sao database cũ. RAM và dung lượng của biến thể là các cột tùy chọn. Bảo hành cũ được nối vào dòng đơn khi chỉ có đúng một dòng khớp sản phẩm.
+- Ma trận trình duyệt ghi **110 lượt** trên 11 màn, ở 320, 390, 768, 1024 và 1440 CSS px với cả giao diện sáng và tối. Có thêm 24 lượt kiểm tra trang xem nhanh, kho, voucher và duyệt nội dung. Kết quả lưu trong `layout-results.json` và `layout-admin-final.json`. Tại 390 px, tổng thanh toán nằm khoảng 334 px từ đầu viewport.
+
+```powershell
+dotnet build TechZone.Tests.Runner/TechZone.Tests.Runner.csproj -c Release -warnaserror
+dotnet test TechZone.Tests/TechZone.Tests.csproj -c Release --no-build
+```
+
+## Đo tải
+
+Chạy app Release thứ hai với `ConnectionStrings__DefaultConnection` trỏ vào `load.db` và địa chỉ `http://127.0.0.1:5882`. Trong terminal đo, đặt lại thông tin tài khoản Admin dùng khi tạo bộ dữ liệu.
+
+```powershell
+dotnet run --project TechZone.Tests.Runner -c Release -- do-an load http://127.0.0.1:5882
+```
+
+Máy đo là Windows 11 Pro, Intel Core i3-10100F với 4 nhân, 8 luồng và 15,9 GiB RAM. Bộ SQLite chứa **300 sản phẩm, 2.000 đơn**. Sau khi làm nóng, chạy 20 phiên HTTP trong 180 giây, chia đều cho bốn màn. Thời gian gồm nhận toàn bộ phản hồi HTML.
+
+| Màn | HTTP 200 | p95 | 5xx |
+|---|---:|---:|---:|
+| Danh mục lọc và sắp theo giá | 19.150 | 89,7 ms | 0 |
+| Chi tiết Xiaomi 15 5G | 16.241 | 104,5 ms | 0 |
+| Dashboard | 15.266 | 108,3 ms | 0 |
+| Hàng đợi đơn chờ xử lý | 22.352 | 74,9 ms | 0 |
+
+Cả bốn tuyến đạt ngưỡng 500 ms và không có lỗi HTTP trong 73.009 phản hồi. Đây là kết quả đọc HTML trên một máy demo. Số đo của bản Release cuối nằm trong `load-final.txt`.
+
+## Hồ sơ nghiệm thu
+
+Thư mục lần chạy trong `artifacts/do-an/` chứa `demo.db` ban đầu, `review.db` đã chạy kịch bản, `load.db`, kết quả đo và ảnh. Các cặp ảnh chính nằm trong `before/` và `after/` với tên bắt đầu bằng `01` cho trang chủ, `04b` cho biến thể và `06b` cho checkout mobile.

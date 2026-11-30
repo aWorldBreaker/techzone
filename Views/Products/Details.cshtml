@@ -23,7 +23,8 @@
     // bang TinhGiaAsync, xem ProductsController.Details); view chi doc
     // de gan data-gia cho option, khong tu tinh gia.
     var giaTheoVariant = ViewBag.GiaTheoVariant as Dictionary<int, TechZone.Services.GiaApDungResult>;
-    if (Model.Variants.FirstOrDefault() is { } firstVariant &&
+    var firstVariant = Model.Variants.FirstOrDefault();
+    if (firstVariant is not null &&
         giaTheoVariant?.TryGetValue(firstVariant.Id, out var giaBanDau) == true)
     {
         giaHienThi = giaBanDau.DonGia;
@@ -33,13 +34,7 @@
     var soDanhGia = reviews.Count;
     var diemTB = soDanhGia > 0 ? Math.Round(reviews.Average(r => r.Sao), 1) : 0;
     var need = ProductNeed.Find(Context.Request.Query["NhuCau"].ToString());
-    var needFields = new Dictionary<string, string[]>
-    {
-        ["chup-anh"] = ["camera", "screen", "battery"],
-        ["lam-viec"] = ["chip", "memory", "graphics", "screen", "battery"],
-        ["nghe-nhac"] = ["battery", "feature"]
-    };
-    var selectedFields = need is null ? Array.Empty<string>() : needFields.GetValueOrDefault(need.Key) ?? [];
+    var selectedFields = need?.SpecFields ?? [];
     var discount = giaNiemYet > 0 && giaHienThi < giaNiemYet
         ? (int)Math.Round((1 - giaHienThi / giaNiemYet) * 100) : 0;
     var specRows = new List<(string Key, string Label, string Value, int Number, int X, int Y)>();
@@ -64,6 +59,18 @@
     };
     var zoneNumber = 0;
     var hasPhoto = !Model.AnhDaiDien.EndsWith("/placeholder.svg", StringComparison.OrdinalIgnoreCase);
+    string Memory(string? ram, string? rom) =>
+        string.Join(", ", new[] { ram, rom }.Where(s => !string.IsNullOrWhiteSpace(s)));
+    var referenceMemory = Memory(Model.Specs?.Ram, Model.Specs?.Rom);
+    var hasVariantMemory = Model.Variants.Any(v => Memory(v.Ram, v.Rom).Length > 0);
+    string DisplayMemory(ProductVariant? variant)
+    {
+        if (variant is null) return referenceMemory;
+        var memory = Memory(variant.Ram, variant.Rom);
+        if (memory.Length > 0) return memory;
+        if (referenceMemory.Length > 0) return $"{referenceMemory} (cấu hình tham chiếu)";
+        return hasVariantMemory ? "Chưa có thông số cho phiên bản này" : "";
+    }
     void AddSpec(string key, string label, string? value, string? zoneKey = null)
     {
         if (string.IsNullOrWhiteSpace(value)) return;
@@ -72,12 +79,11 @@
         else
             specRows.Add((key, label, value, 0, 0, 0));
     }
+    AddSpec("screen", "Màn hình", Model.Specs?.ManHinh);
+    AddSpec("chip", "Chip", Model.Specs?.Chip);
+    AddSpec("memory", "Bộ nhớ", DisplayMemory(firstVariant));
     if (Model.Specs is { } spec)
     {
-        var memory = new[] { spec.Ram, spec.Rom }.Where(s => !string.IsNullOrWhiteSpace(s));
-        AddSpec("screen", "Màn hình", spec.ManHinh);
-        AddSpec("chip", "Chip", spec.Chip);
-        AddSpec("memory", "Bộ nhớ", string.Join(", ", memory));
         AddSpec("camera", "Camera", spec.Camera);
         AddSpec("graphics", "Card đồ họa", spec.CardDoHoa);
         AddSpec("battery", "Pin", spec.Pin);
@@ -90,7 +96,7 @@
 <nav class="market-path detail-path" aria-label="Đường dẫn">
     <a asp-controller="Home" asp-action="Index">Trang chủ</a>
     <span aria-hidden="true">/</span>
-    <a asp-controller="Products" asp-action="Index" asp-route-CategoryId="@Model.CategoryId">@Model.Category.Ten</a>
+    <a asp-controller="Products" asp-action="Index" asp-route-CategoryId="@Model.CategoryId" asp-route-NhuCau="@need?.Key">@Model.Category.Ten</a>
     <span aria-hidden="true">/</span><span aria-current="page">@Model.Ten</span>
 </nav>
 
@@ -190,7 +196,7 @@
                 @foreach (var option in ProductNeed.All)
                 {
                     <button class="chip @(need?.Key == option.Key ? "chip-active" : "")" name="NhuCau" value="@option.Key"
-                            data-fields="@string.Join(" ", needFields.GetValueOrDefault(option.Key) ?? [])"
+                            data-fields="@string.Join(" ", option.SpecFields)"
                             aria-pressed="@(need?.Key == option.Key ? "true" : "false")">@option.Title</button>
                 }
             </form>
@@ -208,7 +214,7 @@
                                 @row.Label
                             }
                         </dt>
-                        <dd>@row.Value @if (row.Number == 0) { <small>(chỉ trong danh sách)</small> }</dd>
+                        <dd><span data-spec-value="@row.Key">@row.Value</span> @if (row.Number == 0) { <small>(chỉ trong danh sách)</small> }</dd>
                     </div>
                 }
             </dl>
@@ -231,12 +237,14 @@
                                ngay khi doi select (khong reload, khong doi
                                logic server khi them gio/thanh toan). *@
                             <option value="@v.Id"
+                                data-memory="@DisplayMemory(v)"
                                 data-gia="@(giaVariant?.DonGia.ToString("F0", System.Globalization.CultureInfo.InvariantCulture))"
                                 data-gia-goc="@(giaVariant?.GiaGoc.ToString("F0", System.Globalization.CultureInfo.InvariantCulture))"
                                 data-installment-6="@(giaVariant is null ? null : Math.Round(giaVariant.DonGia / 6).ToString("N0"))"
                                 data-installment-12="@(giaVariant is null ? null : Math.Round(giaVariant.DonGia / 12).ToString("N0"))">@v.TenBienThe@(v.GiaThem > 0 ? $" (+{v.GiaThem:N0}đ)" : "")</option>
                         }
                     </select>
+                    <noscript><p class="text-muted">Thông số và giá trên trang ứng với @(firstVariant?.TenBienThe). Giỏ hàng hiển thị phiên bản và giá bạn chọn.</p></noscript>
                 </div>
                 @if (Model.TonKho > 0)
                 {
@@ -261,7 +269,7 @@
         </ul>
         <partial name="_InstallmentBadge" model="giaHienThi" />
         <div class="detail-actions">
-            <form asp-controller="Compare" asp-action="Add" method="post">
+            <form asp-controller="Compare" asp-action="Add" asp-route-NhuCau="@need?.Key" method="post">
                 <input type="hidden" name="productId" value="@Model.Id" />
                 <button type="submit" class="btn btn-secondary" aria-label="So sánh @Model.Ten">So sánh</button>
             </form>
@@ -307,7 +315,7 @@
                 <tbody>
                     @foreach (var row in specRows)
                     {
-                        <tr><th scope="row">@row.Label</th><td>@row.Value</td></tr>
+                        <tr><th scope="row">@row.Label</th><td data-spec-value="@row.Key">@row.Value</td></tr>
                     }
                 </tbody>
             </table>

@@ -170,7 +170,7 @@
         {
             <p role="status">@compareStatus</p>
         }
-        <a asp-controller="Compare" asp-action="Index">Xem bảng so sánh</a>
+        <a asp-controller="Compare" asp-action="Index" asp-route-NhuCau="@need?.Key">Xem bảng so sánh</a>
     </div>
     @* 3 thông báo riêng, không dùng chung một câu:
        (a) trang vượt giới hạn — controller clamp về trang cuối nên trang cuối

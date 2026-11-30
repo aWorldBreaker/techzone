@@ -2,6 +2,8 @@
 @{
     ViewData["Title"] = "Admin — Quản lý đơn hàng";
     var trangThai = (string?)ViewBag.TrangThai;
+    var choXuLy = trangThai == OrderStatus.LocChoXuLy;
+    var tenBoLoc = choXuLy ? "Chờ xử lý" : trangThai;
     var tuKhoa = (string?)ViewBag.TuKhoa;
     var sort = (string?)ViewBag.Sort;
     // Dot 2 (B2): du 6 trang thai (them "Đã xác nhận", "Đang đóng gói" —
@@ -19,6 +21,8 @@
    truoc day chip nao nhin cung giong nhau. *@
 <nav class="chip-row" aria-label="Trạng thái đơn hàng">
     <a class="chip @(trangThai is null ? "chip-active" : "")" asp-action="Orders" asp-route-tuKhoa="@tuKhoa" asp-route-sort="@sort" aria-current="@(trangThai is null ? "true" : null)">Tất cả</a>
+    <a class="chip @(choXuLy ? "chip-active" : "")" asp-action="Orders" asp-route-trangThai="@OrderStatus.LocChoXuLy"
+       asp-route-tuKhoa="@tuKhoa" asp-route-sort="@sort" aria-current="@(choXuLy ? "true" : null)">Chờ xử lý</a>
     @foreach (var t in cacTrangThai)
     {
         <a class="chip @(t == trangThai ? "chip-active" : "")" asp-action="Orders" asp-route-trangThai="@t" asp-route-tuKhoa="@tuKhoa" asp-route-sort="@sort" aria-current="@(t == trangThai ? "true" : null)">@t</a>
@@ -42,13 +46,13 @@
         <a class="btn btn-secondary" asp-action="Orders" asp-route-trangThai="@trangThai">Xóa lọc</a>
     }
 </form>
-<p class="admin-result-count text-muted" aria-live="polite">@ViewBag.TongMuc kết quả@(trangThai is not null ? $" — trạng thái “{trangThai}”" : "")@(tuKhoa is not null ? $" — tìm “{tuKhoa}”" : "")</p>
+<p class="admin-result-count text-muted" aria-live="polite">@ViewBag.TongMuc kết quả@(tenBoLoc is not null ? $" — {tenBoLoc}" : "")@(tuKhoa is not null ? $" — tìm “{tuKhoa}”" : "")</p>
 @* Dot 3 (B3): xuat CSV — giu loc hien tai (trangThai/tuKhoa). *@
 
 
 @if (!Model.Any())
 {
-    <p class="admin-empty" role="status">Không có đơn nào@(trangThai is not null ? $" ở trạng thái “{trangThai}”" : "")@(tuKhoa is not null ? $" phù hợp với “{tuKhoa}”" : ""). <a asp-action="Orders">Xem tất cả đơn</a>.</p>
+    <p class="admin-empty" role="status">Không có đơn phù hợp với bộ lọc hiện tại. <a asp-action="Orders">Xem tất cả đơn</a>.</p>
 }
 else
 {

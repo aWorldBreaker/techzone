@@ -230,14 +230,14 @@ public static class SeedData
         // KHONG dung trong tinh toan ton kho (xem ProductVariant.cs).
         if (!await context.ProductVariants.AnyAsync())
             context.ProductVariants.AddRange(
-            new ProductVariant { ProductId = P("Xiaomi 15 5G").Id, TenBienThe = "Đen / 256GB", GiaThem = 0, TonKho = 12 },
-            new ProductVariant { ProductId = P("Xiaomi 15 5G").Id, TenBienThe = "Trắng / 256GB", GiaThem = 0, TonKho = 8 },
-            new ProductVariant { ProductId = P("Xiaomi 15 5G").Id, TenBienThe = "Đen / 512GB", GiaThem = 3_000_000, TonKho = 4 },
-            new ProductVariant { ProductId = P("iPhone 15 Pro").Id, TenBienThe = "Titan Tự nhiên / 256GB", GiaThem = 0, TonKho = 8 },
-            new ProductVariant { ProductId = P("iPhone 15 Pro").Id, TenBienThe = "Titan Đen / 256GB", GiaThem = 0, TonKho = 6 },
-            new ProductVariant { ProductId = P("iPhone 15 Pro").Id, TenBienThe = "Titan Tự nhiên / 512GB", GiaThem = 4_000_000, TonKho = 4 },
-            new ProductVariant { ProductId = P("Laptop ASUS TUF Gaming F15").Id, TenBienThe = "8GB / 512GB", GiaThem = 0, TonKho = 6 },
-            new ProductVariant { ProductId = P("Laptop ASUS TUF Gaming F15").Id, TenBienThe = "16GB / 512GB", GiaThem = 2_000_000, TonKho = 5 },
+            new ProductVariant { ProductId = P("Xiaomi 15 5G").Id, TenBienThe = "Đen / 256GB", Ram = "12GB", Rom = "256GB", GiaThem = 0, TonKho = 12 },
+            new ProductVariant { ProductId = P("Xiaomi 15 5G").Id, TenBienThe = "Trắng / 256GB", Ram = "12GB", Rom = "256GB", GiaThem = 0, TonKho = 8 },
+            new ProductVariant { ProductId = P("Xiaomi 15 5G").Id, TenBienThe = "Đen / 512GB", Ram = "12GB", Rom = "512GB", GiaThem = 3_000_000, TonKho = 4 },
+            new ProductVariant { ProductId = P("iPhone 15 Pro").Id, TenBienThe = "Titan Tự nhiên / 256GB", Ram = "8GB", Rom = "256GB", GiaThem = 0, TonKho = 8 },
+            new ProductVariant { ProductId = P("iPhone 15 Pro").Id, TenBienThe = "Titan Đen / 256GB", Ram = "8GB", Rom = "256GB", GiaThem = 0, TonKho = 6 },
+            new ProductVariant { ProductId = P("iPhone 15 Pro").Id, TenBienThe = "Titan Tự nhiên / 512GB", Ram = "8GB", Rom = "512GB", GiaThem = 4_000_000, TonKho = 4 },
+            new ProductVariant { ProductId = P("Laptop ASUS TUF Gaming F15").Id, TenBienThe = "8GB / 512GB", Ram = "8GB", Rom = "512GB SSD", GiaThem = 0, TonKho = 6 },
+            new ProductVariant { ProductId = P("Laptop ASUS TUF Gaming F15").Id, TenBienThe = "16GB / 512GB", Ram = "16GB", Rom = "512GB SSD", GiaThem = 2_000_000, TonKho = 5 },
             new ProductVariant { ProductId = P("Tai nghe Sony WH-CH520").Id, TenBienThe = "Đen", GiaThem = 0, TonKho = 23 },
             new ProductVariant { ProductId = P("Tai nghe Sony WH-CH520").Id, TenBienThe = "Trắng", GiaThem = 0, TonKho = 15 }
         );

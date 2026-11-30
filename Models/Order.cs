@@ -12,6 +12,9 @@ public static class OrderStatus
     public const string DaGiao = "Đã giao";
     public const string DaHuy = "Đã hủy";
 
+    public const string LocChoXuLy = "cho-xu-ly";
+    public static readonly string[] NhomChoXuLy = [ChoXacNhan, DaXacNhan, DangDongGoi];
+
     /// <summary>Thu tu timeline theo doi don (nhom C).</summary>
     public static readonly string[] Timeline =
     {

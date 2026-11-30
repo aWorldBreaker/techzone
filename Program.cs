@@ -1,8 +1,15 @@
+using System.ClientModel;
+using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.AI;
+using OpenAI;
+using OpenAI.Chat;
 using TechZone.Data;
 using TechZone.Models;
+using TechZone.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -59,6 +66,40 @@ builder.Services.AddScoped<TechZone.Services.CheckoutService>();
 builder.Services.AddScoped<TechZone.Services.OrderService>();
 builder.Services.AddScoped<TechZone.Services.RefundService>();
 builder.Services.AddScoped<TechZone.Services.ReturnService>();
+builder.Services.AddSingleton<ProductAdvisor>();
+
+var aiModel = builder.Configuration["Ai:Model"]?.Trim();
+var aiKey = builder.Configuration["Ai:ApiKey"]?.Trim();
+var aiEndpoint = builder.Configuration["Ai:Endpoint"]?.Trim();
+if (!string.IsNullOrEmpty(aiModel))
+{
+    var endpoint = new Uri(string.IsNullOrEmpty(aiEndpoint) ? "https://api.openai.com/v1" : aiEndpoint, UriKind.Absolute);
+    if (endpoint.Scheme != Uri.UriSchemeHttps && !(endpoint.IsLoopback && endpoint.Scheme == Uri.UriSchemeHttp))
+        throw new InvalidOperationException("Ai:Endpoint phải dùng HTTPS hoặc HTTP trên máy cục bộ.");
+
+    if (endpoint.IsLoopback || !string.IsNullOrEmpty(aiKey))
+    {
+        builder.Services.AddSingleton<IChatClient>(_ => new ChatClient(aiModel,
+            new ApiKeyCredential(string.IsNullOrEmpty(aiKey) ? "local" : aiKey),
+            new OpenAIClientOptions { Endpoint = endpoint }).AsIChatClient());
+    }
+}
+
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddPolicy(ProductAdvisor.RateLimitPolicy, context => RateLimitPartition.GetFixedWindowLimiter(
+        context.Connection.RemoteIpAddress?.ToString() ?? "unknown", _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = 8,
+            Window = TimeSpan.FromMinutes(1),
+        }));
+    options.OnRejected = (context, token) =>
+    {
+        context.HttpContext.Response.ContentType = "text/plain; charset=utf-8";
+        return new ValueTask(context.HttpContext.Response.WriteAsync("Bạn đã gửi nhiều yêu cầu tư vấn. Hãy thử lại sau một phút.", token));
+    };
+});
 
 var app = builder.Build();
 
@@ -93,6 +134,7 @@ contentTypeProvider.Mappings[".glb"] = "model/gltf-binary";
 contentTypeProvider.Mappings[".gltf"] = "model/gltf+json";
 app.UseStaticFiles(new StaticFileOptions { ContentTypeProvider = contentTypeProvider });
 app.UseRouting();
+app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseSession();

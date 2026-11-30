@@ -101,6 +101,22 @@ dữ liệu mẫu. Muốn seed lại từ đầu: xóa `techzone.db` rồi chạ
 Yêu cầu .NET 8 SDK (đã xác minh 8.0.427). Trong sandbox, `dotnet` nằm ở
 `~/.dotnet` (không có trên PATH): `export PATH="$HOME/.dotnet:$PATH"`.
 
+## Tư vấn sản phẩm
+
+Trong danh mục, mở **Tư vấn theo nhu cầu** để chuyển câu hỏi tiếng Việt thành bộ lọc. Trang **So sánh** có nút **Tóm tắt khác biệt** khi đã chọn ít nhất hai sản phẩm cùng danh mục.
+
+Để bật model, đặt môi trường cho tiến trình TechZone. Chọn model hỗ trợ đầu ra JSON theo schema.
+
+~~~powershell
+$env:Ai__Model = '<tên model>'
+$env:Ai__ApiKey = '<khóa API>'
+dotnet run
+~~~
+
+Mặc định ứng dụng dùng endpoint OpenAI. Với máy chủ tương thích OpenAI, đặt thêm Ai__Endpoint thành URL cơ sở của máy chủ, ví dụ http://127.0.0.1:11434/v1. Máy chủ trên máy cục bộ có thể chạy với khóa trống.
+
+Khi chưa cấu hình model hoặc dịch vụ gặp lỗi, TechZone dùng từ khóa, ngân sách và thông số trong danh mục để xử lý ngay trong ứng dụng. Khi model được bật, nội dung yêu cầu tư vấn và thông số sản phẩm liên quan được gửi tới endpoint đã cấu hình. Giữ khóa trong cấu hình của tiến trình.
+
 ## Tài khoản demo (seed sẵn — CHỈ DEMO)
 
 | Vai trò | Email |

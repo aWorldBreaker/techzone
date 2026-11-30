@@ -27,6 +27,38 @@ public class ProductsSortTests
 
     public ProductsSortTests(ITestOutputHelper output) => _out = output;
 
+    [Fact]
+    public async Task TimKiem_KhopTenKhongDauVaLoiGoNhe()
+    {
+        var db = TempDbPath();
+        try
+        {
+            using var services = BuildServices(db);
+            await SeedAsync(services,
+                ("Samsung Galaxy A55", 7_000_000, null),
+                ("Điện thoại Xiaomi 15", 13_000_000, null),
+                ("Tai nghe Sony", 1_000_000, null));
+
+            foreach (var (keyword, ten) in new[]
+            {
+                ("sAmSuNg", "Samsung Galaxy A55"),
+                ("sama", "Samsung Galaxy A55"),
+                ("dien thoai", "Điện thoại Xiaomi 15"),
+            })
+            {
+                var ketQua = await GoiIndexModelAsync(services, new ProductFilterViewModel { TuKhoa = keyword });
+                Assert.Equal(ten, Assert.Single(ketQua.KetQua).Ten);
+            }
+
+            var khongKhop = await GoiIndexModelAsync(services, new ProductFilterViewModel { TuKhoa = "zzzz" });
+            Assert.Empty(khongKhop.KetQua);
+        }
+        finally
+        {
+            DeleteDb(db);
+        }
+    }
+
     // gia-tang: thu tu tang dan theo gia hieu dung, gom ca SP co
     // GiaKhuyenMai null (lay Gia) va SP co gia khuyen mai (lay GiaKhuyenMai).
     [Fact]

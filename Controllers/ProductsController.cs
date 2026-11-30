@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using TechZone.Data;
 using TechZone.Models;
@@ -50,7 +51,56 @@ public class ProductsController : Controller
         _gia = gia;
     }
 
-    public async Task<IActionResult> Index(ProductFilterViewModel filter)
+    [HttpGet]
+    public async Task<IActionResult> Suggestions(string? tuKhoa, CancellationToken cancellationToken)
+    {
+        var keyword = tuKhoa?.Trim();
+        if (keyword is null or { Length: < 2 or > 200 }) return Json(Array.Empty<object>());
+
+        var matches = (await ProductSearch.FindAsync(_db.Products.AsNoTracking(), keyword, cancellationToken))
+            .Take(6).ToArray();
+        if (matches.Length == 0) return Json(Array.Empty<object>());
+
+        var ids = matches.Select(p => p.Id).ToArray();
+        var images = await _db.Products.AsNoTracking().Where(p => ids.Contains(p.Id)).Include(p => p.Images)
+            .ToDictionaryAsync(p => p.Id, p => p.AnhDaiDien, cancellationToken);
+        return Json(matches.Where(p => images.ContainsKey(p.Id)).Select(p => new
+        {
+            name = p.Ten,
+            category = p.DanhMuc,
+            image = images[p.Id],
+            url = Url.Action(nameof(Details), new { id = p.Id }),
+        }).ToArray());
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [EnableRateLimiting(ProductAdvisor.RateLimitPolicy)]
+    public async Task<IActionResult> TuVan(string? yeuCau, [FromServices] ProductAdvisor advisor,
+        CancellationToken cancellationToken)
+    {
+        var request = yeuCau?.Trim();
+        if (request is null or { Length: < 3 or > ProductAdvisor.MaxRequestLength })
+        {
+            TempData["ProductAdviceNotice"] = $"Nhập nhu cầu mua hàng từ 3 đến {ProductAdvisor.MaxRequestLength} ký tự.";
+            return RedirectToAction(nameof(Index), null, null, "tu-van-ai");
+        }
+
+        var categories = await _db.Categories.AsNoTracking().OrderBy(c => c.Id).ToListAsync(cancellationToken);
+        var (filters, usedAi) = await advisor.FindFiltersAsync(request, categories, cancellationToken);
+        if (filters is null)
+        {
+            TempData["ProductAdviceNotice"] = "Hãy nêu loại sản phẩm, nhu cầu hoặc ngân sách để lọc danh mục.";
+            return RedirectToAction(nameof(Index), null, new { TuKhoa = request }, "tu-van-ai");
+        }
+
+        TempData["ProductAdviceRequest"] = request;
+        TempData["ProductAdviceNotice"] = usedAi ? "Đã áp dụng bộ lọc từ tư vấn AI."
+            : "Đã áp dụng bộ lọc theo nhu cầu đã nhận diện.";
+        return RedirectToAction(nameof(Index), null, filters, "tu-van-ai");
+    }
+
+    public async Task<IActionResult> Index(ProductFilterViewModel filter, CancellationToken cancellationToken = default)
     {
         var scope = _db.Products.AsNoTracking();
         var need = ProductNeed.Find(filter.NhuCau);
@@ -74,8 +124,9 @@ public class ProductsController : Controller
         // GiaDen = 1.100.000d).
         if (!string.IsNullOrWhiteSpace(filter.TuKhoa))
         {
-            var kw = filter.TuKhoa.Trim();
-            query = query.Where(p => p.Ten.Contains(kw) || (p.MoTa != null && p.MoTa.Contains(kw)));
+            var matches = await ProductSearch.FindAsync(query, filter.TuKhoa.Trim(), cancellationToken);
+            var matchingIds = matches.Select(p => p.Id).ToArray();
+            query = query.Where(p => matchingIds.Contains(p.Id));
         }
 
         var xepTheoGia = filter.SapXep is "gia-tang" or "gia-giam";

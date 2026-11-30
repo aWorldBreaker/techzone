@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using TechZone.Data;
 using TechZone.Models;
@@ -17,22 +18,38 @@ public class CompareController : Controller
         _gia = gia;
     }
 
-    public async Task<IActionResult> Index(string? nhuCau = null, string? catalogUrl = null, int? categoryId = null)
+    public async Task<IActionResult> Index(string? nhuCau = null, string? catalogUrl = null, int? categoryId = null) =>
+        View(await LoadPageAsync(nhuCau, catalogUrl, categoryId));
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [EnableRateLimiting(ProductAdvisor.RateLimitPolicy)]
+    public async Task<IActionResult> TomTat([FromServices] ProductAdvisor advisor, string? nhuCau, string? catalogUrl,
+        int? categoryId, CancellationToken cancellationToken)
+    {
+        if (!ModelState.IsValid) return BadRequest(ModelState);
+        var page = await LoadPageAsync(nhuCau, catalogUrl, categoryId, cancellationToken);
+        if (page.Columns.Count < 2) return Back(null, nhuCau, catalogUrl, categoryId);
+        return View(nameof(Index), page with { Summary = await advisor.SummarizeAsync(page, cancellationToken) });
+    }
+
+    private async Task<ComparePage> LoadPageAsync(string? nhuCau, string? catalogUrl, int? categoryId,
+        CancellationToken cancellationToken = default)
     {
         var picks = CompareSelection.Read(HttpContext.Session);
         var ids = picks.Select(pick => pick.ProductId).ToArray();
         var pickedCategories = await _db.Products.AsNoTracking().Where(p => ids.Contains(p.Id))
-            .Select(p => new { p.Id, p.Category }).ToDictionaryAsync(p => p.Id, p => p.Category);
+            .Select(p => new { p.Id, p.Category }).ToDictionaryAsync(p => p.Id, p => p.Category, cancellationToken);
         var categories = ids.Reverse().Where(pickedCategories.ContainsKey)
             .Select(id => pickedCategories[id]).DistinctBy(c => c.Id).ToList();
         var need = ProductNeed.Find(nhuCau);
         var category = categoryId.HasValue
             ? categories.FirstOrDefault(c => c.Id == categoryId)
-                ?? await _db.Categories.AsNoTracking().FirstOrDefaultAsync(c => c.Id == categoryId)
+                ?? await _db.Categories.AsNoTracking().FirstOrDefaultAsync(c => c.Id == categoryId, cancellationToken)
             : null;
         category ??= categories.FirstOrDefault(c => need is null || need.CategorySlugs.Contains(c.Slug));
         if (category is null && need?.CategorySlugs is [var onlySlug])
-            category = await _db.Categories.AsNoTracking().FirstOrDefaultAsync(c => c.Slug == onlySlug);
+            category = await _db.Categories.AsNoTracking().FirstOrDefaultAsync(c => c.Slug == onlySlug, cancellationToken);
         if (category is not null && need?.CategorySlugs.Contains(category.Slug) != true)
             need = ProductNeed.All.FirstOrDefault(n => n.CategorySlugs.Contains(category.Slug));
 
@@ -47,7 +64,7 @@ public class CompareController : Controller
             .Include(p => p.Brand)
             .Include(p => p.Variants)
             .Include(p => p.Reviews.Where(r => r.IsApproved))
-            .Where(p => selectedIds.Contains(p.Id) && p.CategoryId == activeCategoryId).ToListAsync();
+            .Where(p => selectedIds.Contains(p.Id) && p.CategoryId == activeCategoryId).ToListAsync(cancellationToken);
         var byId = products.ToDictionary(p => p.Id);
         var prices = await _gia.TinhGiaDanhMucAsync(products, DateTime.Now);
         var columns = new List<CompareColumn>();
@@ -58,7 +75,7 @@ public class CompareController : Controller
             columns.Add(new CompareColumn(product, variant, prices[product.Id] + (variant?.GiaThem ?? 0)));
         }
 
-        return View(new ComparePage(columns, category, categories, need, CatalogUrl(catalogUrl)));
+        return new ComparePage(columns, category, categories, need, CatalogUrl(catalogUrl));
     }
 
     [HttpPost]

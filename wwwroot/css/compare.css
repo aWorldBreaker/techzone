@@ -1,6 +1,16 @@
 .compare-board { container-type: inline-size; }
-.market-heading .section-head > .btn-primary { color: var(--color-on-primary); }
 .compare-toolbar { margin-block-end: .75rem; }
+.compare-summary {
+  margin-block-end: .75rem; padding: .9rem 1rem; border: 1px solid var(--color-border);
+  border-radius: var(--radius); background: var(--color-card); scroll-margin-block-start: var(--sticky-offset);
+}
+.compare-summary h3, .compare-summary :is(dl, dd, ul) { margin: 0; }
+.compare-summary :is(p, dl) { margin-block: .45rem 0; }
+.compare-summary dl { display: grid; gap: .55rem 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
+.compare-summary dt { font-weight: 700; }
+.compare-summary .compare-summary-meaning { margin-block: .1rem .3rem; color: var(--color-muted-foreground); font-size: .875rem; }
+.compare-summary ul { padding-inline-start: 1.15rem; overflow-wrap: anywhere; }
+.compare-summary li span { display: block; color: var(--color-muted-foreground); }
 .compare-scroll-hint { display: none; margin: 0 0 .75rem; color: var(--color-muted-foreground); font-size: .875rem; }
 .compare-wrap {
   --compare-label: clamp(4.5rem, 16vw, 9rem);

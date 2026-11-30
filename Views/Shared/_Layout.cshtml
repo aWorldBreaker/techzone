@@ -38,9 +38,12 @@
         <div class="container header-inner">
             <button type="button" id="menu-toggle" class="menu-toggle" aria-expanded="false" aria-controls="mobile-menu" aria-label="Mở menu điều hướng"><span aria-hidden="true">☰</span></button>
             <a class="logo" asp-controller="Home" asp-action="Index">Tech<span>Zone</span></a>
-            <form class="search" asp-controller="Products" asp-action="Index" method="get" role="search">
-                <input type="search" name="TuKhoa" placeholder="Tìm sản phẩm…" aria-label="Tìm sản phẩm" />
+            <form class="search" asp-controller="Products" asp-action="Index" method="get" role="search"
+                  data-suggestions-url="@Url.Action("Suggestions", "Products")">
+                <input type="search" name="TuKhoa" placeholder="Tìm sản phẩm…" aria-label="Tìm sản phẩm" autocomplete="off" />
                 <button type="submit">Tìm</button>
+                <ul id="search-suggestions" class="search-suggestions" role="listbox" aria-label="Gợi ý sản phẩm" hidden></ul>
+                <span class="visually-hidden" role="status"></span>
             </form>
             <nav class="header-actions" aria-label="Tài khoản và giỏ hàng">
                 <a asp-controller="Products" asp-action="Index">Sản phẩm</a>
@@ -156,6 +159,8 @@
 
     <script src="~/js/theme.js" asp-append-version="true"></script>
     <script src="~/js/header-menu.js" asp-append-version="true"></script>
+    <script src="~/js/search-suggestions.js" asp-append-version="true"></script>
+    <script src="~/js/product-advice.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

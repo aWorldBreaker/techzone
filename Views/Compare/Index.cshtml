@@ -6,33 +6,10 @@
     var columns = Model.Columns;
     var need = Model.Need;
     var fields = need?.SpecFields ?? [];
-    var details = columns.ToDictionary(c => c.Product.Id, c => ProductSpecs.ComparisonDetails(c.Product.Specs?.ThongSoKhac));
     var categories = Model.Category is { } activeCategory
         ? new[] { activeCategory }.Concat(Model.Categories).DistinctBy(c => c.Id).ToArray()
         : Model.Categories;
-    int SortOrder(string key)
-    {
-        var index = Array.IndexOf(fields, key);
-        return index >= 0 ? index : fields.Length;
-    }
-    string? Memory(CompareColumn column, string? variantValue, string? referenceValue) =>
-        column.Variant is not null && string.IsNullOrWhiteSpace(variantValue) && !string.IsNullOrWhiteSpace(referenceValue)
-            ? $"{referenceValue} (tham chiếu)" : variantValue ?? referenceValue;
-    var specifications = new List<(string Key, string Label, Func<CompareColumn, string?> Value)>
-    {
-        ("chip", "Chip", c => c.Product.Specs?.Chip),
-        ("memory", "RAM", c => Memory(c, c.Variant?.Ram, c.Product.Specs?.Ram)),
-        ("memory", Model.Category?.Slug == "linh-kien-pc" ? "Dung lượng" : "Bộ nhớ", c => Memory(c, c.Variant?.Rom, c.Product.Specs?.Rom)),
-        ("battery", Model.Category?.Slug == "tai-nghe" ? "Thời lượng pin" : "Pin", c => c.Product.Specs?.Pin),
-        ("screen", "Màn hình", c => c.Product.Specs?.ManHinh),
-        ("camera", "Camera", c => c.Product.Specs?.Camera),
-        ("graphics", "Card đồ họa", c => c.Product.Specs?.CardDoHoa)
-    };
-    foreach (var label in details.Values.SelectMany(d => d.Fields.Keys).Distinct(StringComparer.OrdinalIgnoreCase))
-        specifications.Add(("feature", label, c => details[c.Product.Id].Fields.GetValueOrDefault(label)));
-    specifications.Add(("feature", "Tính năng", c => details[c.Product.Id].Notes));
-    var rows = specifications.Where(row => columns.Any(c => !string.IsNullOrWhiteSpace(row.Value(c))))
-        .OrderBy(row => SortOrder(row.Key)).ToList();
+    var rows = Model.SpecificationRows();
     var columnCount = columns.Count + 1;
     var full = columns.Count == CompareSelection.Limit;
 }
@@ -80,11 +57,56 @@ else
     <section class="compare-board @(full ? "compare-board-full" : columns.Count == 2 ? "compare-board-pair" : null)" aria-labelledby="compare-title">
         <div class="section-head compare-toolbar">
             <h2 id="compare-title">Bảng đối chiếu</h2>
-            <form asp-action="XoaHet" asp-route-NhuCau="@need?.Key" asp-route-catalogUrl="@Model.CatalogUrl"
-                  asp-route-categoryId="@Model.Category?.Id" method="post">
-                <button type="submit" class="btn btn-secondary" aria-label="Xóa lựa chọn trong danh mục @Model.Category?.Ten">Xóa lựa chọn</button>
-            </form>
+            <div class="choice-row">
+                @if (columns.Count >= 2)
+                {
+                    <form asp-action="TomTat" asp-route-NhuCau="@need?.Key" asp-route-catalogUrl="@Model.CatalogUrl"
+                          asp-route-categoryId="@Model.Category?.Id" asp-fragment="tom-tat" method="post" data-advice-submit>
+                        <button type="submit" class="btn btn-secondary">Tóm tắt khác biệt</button>
+                    </form>
+                }
+                <form asp-action="XoaHet" asp-route-NhuCau="@need?.Key" asp-route-catalogUrl="@Model.CatalogUrl"
+                      asp-route-categoryId="@Model.Category?.Id" method="post">
+                    <button type="submit" class="btn btn-secondary" aria-label="Xóa lựa chọn trong danh mục @Model.Category?.Ten">Xóa lựa chọn</button>
+                </form>
+            </div>
         </div>
+        @if (Model.Summary is { } summary)
+        {
+            <section id="tom-tat" class="compare-summary" aria-labelledby="compare-summary-title">
+                <h3 id="compare-summary-title">@(summary.UsedAi ? "Tóm tắt bằng AI" : "Tóm tắt theo thông số")</h3>
+                @if (summary.Highlights.Count == 0)
+                {
+                    <p>Chưa có đủ thông số khác nhau để tóm tắt.</p>
+                }
+                else
+                {
+                    <dl>
+                        @foreach (var highlight in summary.Highlights)
+                        {
+                            <div>
+                                <dt>@highlight.Label</dt>
+                                <dd>
+                                    @if (highlight.Meaning is not null)
+                                    {
+                                        <p class="compare-summary-meaning">@highlight.Meaning</p>
+                                    }
+                                    <ul>
+                                        @for (var i = 0; i < columns.Count; i++)
+                                        {
+                                            <li>
+                                                <strong>@columns[i].Product.Ten</strong>
+                                                <span>@(string.IsNullOrWhiteSpace(highlight.Values[i]) ? "Chưa có thông số" : highlight.Values[i])</span>
+                                            </li>
+                                        }
+                                    </ul>
+                                </dd>
+                            </div>
+                        }
+                    </dl>
+                }
+            </section>
+        }
         @if (columns.Count == 1)
         {
             <p class="text-muted">Chọn thêm một sản phẩm cùng danh mục để đối chiếu.</p>

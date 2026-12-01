@@ -1,6 +1,7 @@
 @using TechZone.Models
 @using Microsoft.AspNetCore.Mvc.ViewFeatures
 @using System.Globalization
+@inject TechZone.Services.PcBuilderCatalog PcCatalog
 @{
     ViewData["Title"] = "Trang chủ";
     var flashSale = (List<FlashSale>)ViewBag.FlashSale;
@@ -45,7 +46,13 @@
                 }
             </div>
         </fieldset>
-        <button type="submit" class="btn btn-primary">Xem sản phẩm phù hợp</button>
+        <div class="choice-row">
+            <button type="submit" class="btn btn-primary">Xem sản phẩm phù hợp</button>
+            @if (PcCatalog.Enabled)
+            {
+                <a asp-controller="PcBuilder" asp-action="Index" class="btn btn-secondary">Ráp PC 3D</a>
+            }
+        </div>
     </form>
     <div class="home-suggestions" data-suggestions aria-live="polite"></div>
     @foreach (var p in candidates)

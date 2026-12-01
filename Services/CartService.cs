@@ -13,6 +13,7 @@ namespace TechZone.Services;
 public class CartService
 {
     private const string SessionKey = "TechZone.Cart";
+    private const string PcBuildOperationsKey = "TechZone.PcBuildOperations";
     private readonly IHttpContextAccessor _http;
     private readonly AppDbContext _db;
     private readonly VoucherService _voucher;
@@ -47,6 +48,22 @@ public class CartService
 
     private void Save(List<CartLine> lines) =>
         Session.SetString(SessionKey, JsonSerializer.Serialize(lines));
+
+    private sealed record PcBuildOperation(Guid Id, DateTimeOffset Expires);
+
+    private PcBuildOperation[] PcBuildOperations() => Session.GetString(PcBuildOperationsKey) is { } saved
+        ? JsonSerializer.Deserialize<PcBuildOperation[]>(saved) ?? [] : [];
+
+    public bool HasPcBuildOperation(Guid operation) => PcBuildOperations().Any(saved => saved.Id == operation);
+
+    public void SavePcBuild(List<CartLine> lines, Guid operation, DateTimeOffset expires)
+    {
+        var now = DateTimeOffset.UtcNow;
+        var operations = PcBuildOperations().Where(saved => saved.Expires > now)
+            .Append(new PcBuildOperation(operation, expires)).ToArray();
+        Save(lines);
+        Session.SetString(PcBuildOperationsKey, JsonSerializer.Serialize(operations));
+    }
 
     public void Add(int productId, int? variantId, int soLuong)
     {

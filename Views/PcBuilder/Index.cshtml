@@ -1,0 +1,201 @@
+@model TechZone.Models.PcBuildView
+@using System.Globalization
+@using System.Text.Json
+@{
+    ViewData["Title"] = "Ráp PC 3D";
+    var vi = CultureInfo.GetCultureInfo("vi-VN");
+    var active = Model.Slots.First(slot => slot.Key == Model.ActiveSlot);
+    var chassis = Model.Slots.First(slot => slot.Key == "case").Selected;
+    var canBuild = Model.Slots.Any(slot => slot.Key == "case" && slot.Choices.Length > 0);
+    var selectedCount = Model.Slots.Count(slot => slot.Selected is not null);
+    var fitText = Model.Fit.Status switch
+    {
+        "compatible" => "Phù hợp theo dữ liệu", "conflict" => "Có xung đột",
+        "verify" => "Cần xác minh", _ => "Thiếu linh kiện"
+    };
+    string Money(decimal amount) => amount.ToString("N0", vi) + "đ";
+    string Millimetres(decimal amount) => amount.ToString("0.##", vi) + " mm";
+}
+
+<div class="pc-builder" id="pc-builder">
+    <header class="pc-heading">
+        <nav class="market-path" aria-label="Đường dẫn">
+            <a asp-controller="Home" asp-action="Index">Trang chủ</a><span aria-hidden="true">/</span>
+            <a asp-controller="Products" asp-action="Index">Sản phẩm</a><span aria-hidden="true">/</span>
+            <span aria-current="page">Ráp PC 3D</span>
+        </nav>
+        <div class="pc-title-row">
+            <div>
+                <h1>Ráp PC 3D</h1>
+                <p>Kiểm tra linh kiện ngay trong vỏ máy.</p>
+            </div>
+            @if (canBuild)
+            {
+                <a asp-action="Index" asp-route-batDau="true" class="btn btn-secondary">Ráp từ đầu</a>
+            }
+        </div>
+    </header>
+
+    @if (!canBuild)
+    {
+        <div class="empty-state">
+            <p>Chưa có case đã công bố cho bàn ráp. Bạn có thể xem danh mục sản phẩm.</p>
+            <a asp-controller="Products" asp-action="Index" class="btn btn-secondary">Xem danh mục</a>
+        </div>
+    }
+    else
+    {
+        <nav class="pc-presets" aria-label="Cấu hình mẫu">
+            @foreach (var preset in Model.Presets)
+            {
+                var selected = Model.Slots.Select(slot => slot.Selected?.Part.Code).SequenceEqual(preset.Parts);
+                <a asp-action="Index" asp-route-mau="@preset.Code" class="chip @(selected ? "chip-active" : "")"
+                   aria-current="@(selected ? "true" : null)" data-pc-preset="@preset.Code">@preset.Name</a>
+            }
+            <a class="chip" data-pc-restore hidden>Mở bản đã lưu</a>
+        </nav>
+        @if (Model.Demo)
+        {
+            <p class="pc-demo-note">Thông số theo tài liệu hãng. Giá, tồn kho và đơn hàng dùng cho đồ án.</p>
+        }
+        <form asp-action="Inspect" method="post" id="pc-form">
+            <input type="hidden" name="ActiveSlot" value="@active.Key" data-pc-active />
+            <input type="hidden" name="Quote" value="@Model.Quote" data-pc-quote />
+            <p class="alert alert-info" role="status" data-pc-notice hidden="@(Model.Notice is null)">@Model.Notice</p>
+            <div class="pc-workspace">
+                <aside class="pc-pieces" aria-label="Linh kiện trong cấu hình" data-pc-js hidden>
+                    <h2>Linh kiện <span data-pc-count>@selectedCount / @Model.Slots.Length</span></h2>
+                    @foreach (var slot in Model.Slots)
+                    {
+                        var issue = Model.Fit.Checks.FirstOrDefault(c => c.Slots.Contains(slot.Key));
+                        <button type="button" class="pc-piece" data-pc-piece="@slot.Key" aria-pressed="@(slot.Key == active.Key ? "true" : "false")">
+                            <img width="48" height="40" src="@(slot.Selected?.ImageUrl ?? "/images/placeholder.svg")" alt="" data-pc-thumb />
+                            <span><strong>@slot.Label</strong><small data-pc-piece-name>@(slot.Selected?.Part.Name ?? "Chưa chọn")</small></span>
+                            <small class="pc-piece-status" data-pc-piece-status data-status="@issue?.Status" hidden="@(issue is null)">@(issue?.Status == "conflict" ? "Xung đột" : "Cần xác minh")</small>
+                        </button>
+                    }
+                </aside>
+
+                <section class="pc-scene" aria-label="Mô hình lắp ráp">
+                    <div class="pc-stage-head">
+                        <span class="pc-stage-caption">Mô hình theo số đo</span>
+                        <span class="pc-stage-case" data-pc-case-name>@(chassis?.Part.Name ?? "Chưa chọn vỏ máy")</span>
+                    </div>
+                    <div class="pc-stage-viewport" data-pc-viewport>
+                        <div class="pc-scene-fallback" data-pc-fallback>
+                            <img src="@(chassis?.ImageUrl ?? "/images/placeholder.svg")" width="480" height="360" alt="@(chassis?.Part.Name ?? "")" data-pc-case-image hidden="@(chassis is null)" />
+                            <p data-pc-scene-message>@(chassis is null ? "Chọn vỏ máy để xem bố cục lắp ráp." : "Ảnh vỏ máy. Các số đo lắp đặt nằm trong bảng kiểm tra.")</p>
+                            <button type="button" class="pc-stage-button" data-pc-load hidden>Xem mô hình 3D</button>
+                        </div>
+                        <div class="pc-canvas" data-pc-canvas hidden></div>
+                        <span class="pc-meter-label" data-pc-meter hidden></span>
+                    </div>
+                    <div class="pc-stage-controls" data-pc-controls hidden>
+                        <button class="pc-stage-button" type="button" data-pc-lid aria-pressed="true">Đóng nắp</button>
+                        <button class="pc-stage-button" type="button" data-pc-zoom-in>Phóng to</button>
+                        <button class="pc-stage-button" type="button" data-pc-zoom-out>Thu nhỏ</button>
+                        <button class="pc-stage-button" type="button" data-pc-reset>Về góc mặc định</button>
+                        <button class="pc-stage-button" type="button" data-pc-focus-clash hidden>Xem chỗ vướng</button>
+                    </div>
+                </section>
+
+                <aside class="pc-inspector" aria-label="Chọn linh kiện và kiểm tra lắp ráp">
+                    <div class="pc-inspector-head">
+                        <span data-pc-fit class="pc-fit" data-status="@Model.Fit.Status">@fitText</span>
+                        <h2 data-pc-slot-title>@active.Label</h2>
+                    </div>
+                    @foreach (var slot in Model.Slots)
+                    {
+                        <div class="pc-slot" data-pc-slot="@slot.Key">
+                            <label for="pc-@slot.Key">@slot.Label</label>
+                            <select id="pc-@slot.Key" class="form-control" name="@slot.Key" data-pc-select="@slot.Key">
+                                <option value="">Chưa chọn</option>
+                                @foreach (var choice in slot.Choices)
+                                {
+                                    <option value="@choice.Code" selected="@(choice.Code == slot.Selected?.Part.Code)">@choice.Name · @Money(choice.Price)@(choice.Stock <= 0 ? " · Hết hàng" : "")</option>
+                                }
+                            </select>
+                        </div>
+                    }
+                    <label class="pc-filter-choice" data-pc-js hidden>
+                        <input type="checkbox" data-pc-fit-only /> Chỉ món phù hợp với bộ đang ráp
+                    </label>
+                    <button type="submit" class="btn btn-secondary pc-submit-inspect" data-pc-inspect>Kiểm tra cấu hình</button>
+                    <section class="pc-selected-part" data-pc-selected-info hidden="@(active.Selected is null)" aria-label="Thông tin linh kiện">
+                        <strong data-pc-selected-name>@active.Selected?.Part.Name</strong>
+                        <p data-pc-selected-spec>@(active.Selected is { } selected ? $"{selected.Part.Sku} · {selected.Part.Summary}" : "")</p>
+                        <a data-pc-source href="@active.Selected?.Part.Source" target="_blank" rel="noopener">Tài liệu hãng</a>
+                    </section>
+                    <dl class="pc-measurements" data-pc-measure hidden="@(Model.Fit.GpuClearance is null)">
+                        <div><dt>Chiều dài GPU</dt><dd data-pc-gpu-length>@(Model.Fit.GpuClearance is { } size ? Millimetres(size.RequiredMm) : "")</dd></div>
+                        <div><dt>Giới hạn case</dt><dd data-pc-gpu-limit>@(Model.Fit.GpuClearance is { } limit ? Millimetres(limit.AvailableMm) : "")</dd></div>
+                    </dl>
+                    <ul class="pc-checks" data-pc-checks aria-live="polite">
+                        @foreach (var issue in Model.Fit.Checks)
+                        {
+                            <li data-status="@issue.Status">@issue.Message</li>
+                        }
+                        @if (Model.PurchaseMessage is { } purchaseIssue)
+                        {
+                            <li data-status="verify">@purchaseIssue</li>
+                        }
+                    </ul>
+                    <button type="button" class="btn btn-primary pc-change-gpu" data-pc-choose-gpu hidden>Chọn GPU khác</button>
+                    <a href="#pc-components" class="pc-parts-link">Xem bảng linh kiện</a>
+                </aside>
+            </div>
+
+            <div class="pc-purchase">
+                <div class="pc-quote-total">
+                    <span class="pc-total-label">Tạm tính cấu hình</span>
+                    <a href="#pc-components" class="pc-review-link" data-pc-show-bom>Xem cấu hình</a>
+                    <strong data-pc-total>@Money(Model.Total)</strong>
+                </div>
+                <button asp-action="Add" type="submit" class="btn btn-primary" data-pc-add disabled="@(Model.Quote is null)">Thêm cả bộ vào giỏ</button>
+            </div>
+            <div class="pc-draft">
+                <a data-pc-share href="@Model.ShareUrl" class="btn btn-secondary">Sao chép liên kết</a>
+                <button type="button" data-pc-save class="btn btn-secondary" hidden>Lưu bản ráp</button>
+                <p class="pc-share-status" aria-live="polite" data-pc-share-status hidden></p>
+            </div>
+
+            <details class="pc-bom" id="pc-components">
+                <summary>Bảng linh kiện</summary>
+                <ul data-pc-bom>
+                    @foreach (var slot in Model.Slots)
+                    {
+                        <li>
+                            <span class="text-muted">@slot.Label</span>
+                            @if (slot.Selected is { } part)
+                            {
+                                <div class="pc-bom-part">
+                                    <a asp-controller="Products" asp-action="Details" asp-route-id="@part.ProductId" asp-route-variantId="@part.VariantId">@part.Part.Name @part.VariantName</a>
+                                    <span class="pc-sku">@part.Part.Sku</span>
+                                </div>
+                                <strong>@Money(part.Price)</strong>
+                                <small>@(part.Stock > 0 ? "Còn hàng" : "Hết hàng")</small>
+                            }
+                            else
+                            {
+                                <span>Chưa chọn</span>
+                            }
+                        </li>
+                    }
+                </ul>
+            </details>
+
+        </form>
+        <script type="application/json" id="pc-state">@Html.Raw(JsonSerializer.Serialize(Model, new JsonSerializerOptions(JsonSerializerDefaults.Web)))</script>
+    }
+</div>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/pc-builder.css" asp-append-version="true" />
+}
+@section Scripts {
+    @if (canBuild)
+    {
+        <script type="importmap">{ "imports": { "three": "/lib/three/build/three.module.js", "three/addons/": "/lib/three/addons/" } }</script>
+        <script type="module" src="~/js/pc-builder.js" asp-append-version="true"></script>
+    }
+}

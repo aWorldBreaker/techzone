@@ -23,6 +23,8 @@ builder.Services.AddSession(options =>
     options.IdleTimeout = TimeSpan.FromHours(2);
     options.Cookie.HttpOnly = true;
     options.Cookie.IsEssential = true;
+    if (builder.Environment.IsDevelopment() && builder.Configuration.GetValue<bool>("PcBuilder:DemoCatalog"))
+        options.Cookie.Name = ".TechZone.PcDemo.Session";
 });
 
 // EF Core + SQLite (demo). Doi sang SQL Server: doi chuoi ket noi + goi
@@ -67,6 +69,8 @@ builder.Services.AddScoped<TechZone.Services.OrderService>();
 builder.Services.AddScoped<TechZone.Services.RefundService>();
 builder.Services.AddScoped<TechZone.Services.ReturnService>();
 builder.Services.AddSingleton<ProductAdvisor>();
+builder.Services.AddSingleton<PcBuilderCatalog>();
+builder.Services.AddScoped<PcBuilder>();
 
 var aiModel = builder.Configuration["Ai:Model"]?.Trim();
 var aiKey = builder.Configuration["Ai:ApiKey"]?.Trim();
@@ -108,6 +112,7 @@ using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;
     await SeedData.InitializeAsync(services);
+    await services.GetRequiredService<PcBuilderCatalog>().PrepareAsync(services.GetRequiredService<AppDbContext>());
 }
 
 // SEC-01: canh bao neu tai khoan demo dang bat — mac dinh TAT (xem
@@ -137,6 +142,25 @@ app.UseRouting();
 app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
+if (app.Services.GetRequiredService<PcBuilderCatalog>().Enabled)
+{
+    var sessionCookie = app.Services.GetRequiredService<Microsoft.Extensions.Options.IOptions<SessionOptions>>().Value.Cookie.Name!;
+    // Session commits the whole document. Cover its commit as well as reads and writes from other request paths.
+    var sessionLocks = Enumerable.Range(0, 256).Select(_ => new SemaphoreSlim(1, 1)).ToArray();
+    app.Use(async (context, next) =>
+    {
+        var cookie = context.Request.Cookies[sessionCookie];
+        if (string.IsNullOrEmpty(cookie))
+        {
+            await next(context);
+            return;
+        }
+        var gate = sessionLocks[(uint)StringComparer.Ordinal.GetHashCode(cookie) % (uint)sessionLocks.Length];
+        await gate.WaitAsync(context.RequestAborted);
+        try { await next(context); }
+        finally { gate.Release(); }
+    });
+}
 app.UseSession();
 
 app.MapControllerRoute(

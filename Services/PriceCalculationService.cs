@@ -16,6 +16,8 @@ public record GiaApDungResult
     /// <summary>FlashSale đã cấp giá sale (null = không dùng giá Flash Sale).</summary>
     public int? FlashSaleId { get; init; }
 
+    internal int FlashSaleRemaining { get; init; }
+
     /// <summary>Tên khuyến mãi để snapshot vào OrderDetail (null = không sale).</summary>
     public string? TenKhuyenMai { get; init; }
 
@@ -176,13 +178,18 @@ public class PriceCalculationService
         if (product is null)
             throw new InvalidOperationException($"Sản phẩm #{productId} không còn tồn tại.");
 
+        return await TinhGiaAsync(product, giaThemBienThe, soLuong, now);
+    }
+
+    internal async Task<GiaApDungResult> TinhGiaAsync(Product product, decimal giaThemBienThe, int soLuong, DateTime now)
+    {
         var giaGoc = product.GiaBan + giaThemBienThe;
 
         // 1. FlashSale trong khung giờ (kể cả đã hết suất — để báo HetQuota).
         // SQLite khong ORDER BY duoc cot decimal nen lay het ve roi sort
         // o client (so dong it: moi SP chi vai dot sale).
         var flashTrongGio = (await _db.FlashSales.AsNoTracking()
-            .Where(f => f.ProductId == productId && f.BatDau <= now && f.KetThuc >= now)
+            .Where(f => f.ProductId == product.Id && f.BatDau <= now && f.KetThuc >= now)
             .ToListAsync())
             .OrderBy(f => f.GiaSale)
             .ToList();
@@ -198,6 +205,7 @@ public class PriceCalculationService
                     GiaGoc = giaGoc,
                     DonGia = flash.GiaSale + giaThemBienThe,
                     FlashSaleId = flash.Id,
+                    FlashSaleRemaining = flash.GioiHanSL - flash.DaBan,
                     TenKhuyenMai = "Flash Sale",
                 };
             }
@@ -214,7 +222,7 @@ public class PriceCalculationService
         // Sort o client (ly do nhu tren: SQLite khong ORDER BY decimal).
         var slotItem = (await _db.FlashSaleSlotItems.AsNoTracking()
             .Include(i => i.Slot)
-            .Where(i => i.ProductId == productId && i.Slot.IsActive
+            .Where(i => i.ProductId == product.Id && i.Slot.IsActive
                 && now.Hour >= i.Slot.GioBatDau && now.Hour < i.Slot.GioKetThuc)
             .ToListAsync())
             .OrderBy(i => i.GiaSale)

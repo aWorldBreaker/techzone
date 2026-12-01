@@ -39,7 +39,9 @@ public class AdminWave2Tests
         try
         {
             var services = BuildServices(db);
-            var thangTruocNgay = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1).AddDays(-15);
+            var homNay = DateTime.Today;
+            var dauThang = homNay.AddDays(1 - homNay.Day);
+            var thangTruocNgay = dauThang.AddDays(-15);
             int idSp1, idSp2;
             using (var scope = services.CreateScope())
             {
@@ -60,7 +62,7 @@ public class AdminWave2Tests
                 ctx.Orders.AddRange(
                     new Order { TrangThai = OrderStatus.DaGiao, NgayDat = DateTime.Today.AddHours(9), TongTien = 1_000_000, DiaChiGiao = "A" },
                     new Order { TrangThai = OrderStatus.ChoXacNhan, NgayDat = DateTime.Today.AddHours(10), TongTien = 200_000, DiaChiGiao = "B" },
-                    new Order { TrangThai = OrderStatus.DaGiao, NgayDat = DateTime.Today.AddDays(-9), TongTien = 3_000_000, DiaChiGiao = "C" },
+                    new Order { TrangThai = OrderStatus.DaGiao, NgayDat = dauThang, TongTien = 3_000_000, DiaChiGiao = "C" },
                     new Order { TrangThai = OrderStatus.DaGiao, NgayDat = thangTruocNgay, TongTien = 2_000_000, DiaChiGiao = "D" },
                     new Order { TrangThai = OrderStatus.DaHuy, NgayDat = thangTruocNgay, TongTien = 9_000_000, DiaChiGiao = "E" },
                     new Order { TrangThai = OrderStatus.DaHuy, NgayDat = DateTime.Today.AddDays(-2), TongTien = 500_000, DiaChiGiao = "F" });
@@ -83,8 +85,7 @@ public class AdminWave2Tests
                 vm = Assert.IsType<DashboardViewModel>(view.Model);
             }
 
-            // Hom nay = 1.000.000 + 200.000 (don huy 500.000 khong tinh).
-            Assert.Equal(1_200_000, vm.DoanhThuHomNay);
+            Assert.Equal(homNay == dauThang ? 4_200_000 : 1_200_000, vm.DoanhThuHomNay);
             // Thang nay = 1.000.000 + 200.000 + 3.000.000 = 4.200.000 / 3 don.
             Assert.Equal(4_200_000, vm.DoanhThuThang);
             Assert.Equal(1_400_000, vm.GiaTriDonTrungBinh);

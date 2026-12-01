@@ -9,6 +9,7 @@ $env:DemoAccounts__AdminPassword = '<mat-khau-admin-demo>'
 $env:DemoAccounts__CustomerPassword = '<mat-khau-khach-demo>'
 $env:DemoAccounts__Enabled = 'true'
 $env:ASPNETCORE_ENVIRONMENT = 'Development'
+$env:PcBuilder__DemoCatalog = 'true'
 $env:Logging__LogLevel__Default = 'Warning'
 $tzDemoDir = Join-Path (Get-Location) 'artifacts/do-an/trinh-dien'
 $tzDemoDb = Join-Path $tzDemoDir 'demo.db'
@@ -33,6 +34,7 @@ Danh mục **Linh kiện PC** có cặp SSD 980 PRO và 990 PRO 1 TB. Giá và t
 2. Mở Xiaomi và chọn **Đen / 512GB**. Đối chiếu bộ nhớ trên ảnh và trong bảng thông số. Thêm vào giỏ, áp dụng `TECHZONE500` rồi đặt **COD**. Ghi lại mã đơn và tổng ở xác nhận đơn. Trên mobile, tổng và phiên bản hiện ở đầu checkout.
 3. Đăng nhập Admin. Mở **Đơn chờ xử lý**, tìm đúng mã đơn và lần lượt xác nhận, đóng gói, bàn giao vận chuyển, ghi nhận đã giao và ghi nhận đã thu COD.
 4. Trở lại tài khoản khách. Mở đơn đã giao, xem đường vào bảo hành, rồi gửi một yêu cầu đổi trả cho đúng dòng 512 GB. Admin duyệt và chuyển yêu cầu sang **Hoàn thành**. Khách mở yêu cầu để đối chiếu lại ảnh, phiên bản và tiến độ.
+5. Mở **Linh kiện PC → Ráp PC 3D**. Chọn **GPU vướng tản trước**, mở điểm vướng 20 mm rồi đổi sang RTX 4060. Kiểm tra SKU, giá và tồn kho trong bảng linh kiện, thêm cả tám món vào giỏ và đặt một đơn COD giả lập. Kiểm tra màn hình **Đặt hàng thành công**. [Kịch bản Ráp PC 3D](rap-pc-3d.md)
 
 Lần nghiệm thu đã chạy trọn vòng với **đơn #4** và **yêu cầu #2**. Tổng thanh toán trên giỏ, checkout, đơn khách và Admin khớp **15.170.200đ**. Sau khi thu COD và duyệt đổi trả, Admin báo một khoản hoàn giả lập cùng số tiền.
 

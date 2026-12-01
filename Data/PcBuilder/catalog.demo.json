@@ -1,0 +1,85 @@
+{
+  "parts": [
+    {
+      "code": "north", "name": "Fractal Design North TG", "brand": "Fractal Design", "slot": "case",
+      "sku": "FD-C-NOR1C-02", "summary": "Case ATX · Gỗ óc chó", "asset": "north",
+      "source": "https://assets.fractal-design.com/files/uxzbxy2o/production/23a01a08f4b1cecd7b3efda20f85d8dcee09d891.pdf",
+      "demoPrice": 3690000,
+      "specs": { "lengthMm": 447, "widthMm": 215, "heightMm": 469, "boardForms": ["ATX", "mATX", "ITX"], "expansionSlots": 7, "gpuLimitMm": 355, "gpuFront360LimitMm": 300, "coolerLimitMm": 170, "psuLimitMm": 155, "frontRadiatorSize": 360 }
+    },
+    {
+      "code": "pop-mini", "name": "Fractal Design Pop Mini Air RGB", "brand": "Fractal Design", "slot": "case",
+      "sku": "FD-C-POR1M-06", "summary": "Case mATX · Kính trong", "asset": "pop-mini",
+      "source": "https://assets.fractal-design.com/files/uxzbxy2o/production/7bfbaea350f51ede3fb798612c886ee1571ad92b.pdf",
+      "demoPrice": 2390000,
+      "specs": { "lengthMm": 432, "widthMm": 215, "heightMm": 393, "boardForms": ["mATX", "ITX"], "expansionSlots": 4, "gpuLimitMm": 365, "coolerLimitMm": 170, "psuLimitMm": 150, "frontRadiatorSize": 240 }
+    },
+    {
+      "code": "b650m", "name": "ASRock B650M Pro RS", "brand": "ASRock", "slot": "board",
+      "sku": "B650M Pro RS", "summary": "mATX · AM5 · 4 khe DDR5", "asset": "b650m",
+      "source": "https://www.asrock.com/mb/AMD/B650M%20Pro%20RS/",
+      "demoPrice": 3590000,
+      "specs": { "lengthMm": 244, "widthMm": 244, "form": "mATX", "socket": "AM5", "cpuCodes": ["r5-7600"], "cpuMinimumBios": { "r5-7600": "1.18" }, "verifiedBios": "1.21", "memoryType": "DDR5", "memorySlots": 4, "memoryGigabytes": 256, "storageInterface": "NVMe", "storageLengths": [2260, 2280], "pcieX16": true, "eps8": 1 }
+    },
+    {
+      "code": "r5-7600", "name": "AMD Ryzen 5 7600", "brand": "AMD", "slot": "cpu",
+      "sku": "100-100001015BOX", "summary": "AM5 · 6 nhân", "asset": "r5-7600",
+      "source": "https://www.amd.com/en/products/processors/desktops/ryzen/7000-series/amd-ryzen-5-7600.html",
+      "demoPrice": 4590000, "specs": { "socket": "AM5", "watts": 65 }
+    },
+    {
+      "code": "fury-32", "name": "Kingston FURY Beast 32 GB", "brand": "Kingston", "slot": "memory",
+      "sku": "KF552C40BBK2-32", "summary": "DDR5 · 2 × 16 GB", "asset": "fury-32",
+      "source": "https://www.kingston.com/datasheets/KF552C40BBK2-32.pdf",
+      "demoPrice": 2190000,
+      "specs": { "lengthMm": 133.35, "widthMm": 6.62, "heightMm": 34.9, "memoryType": "DDR5", "memorySlots": 2, "memoryGigabytes": 32 }
+    },
+    {
+      "code": "dual-4060", "name": "ASUS Dual GeForce RTX 4060 OC", "brand": "ASUS", "slot": "gpu",
+      "sku": "DUAL-RTX4060-O8G", "summary": "227,2 mm · 8 GB", "asset": "dual-4060",
+      "source": "https://www.asus.com/motherboards-components/graphics-cards/dual/dual-rtx4060-o8g/techspec/",
+      "demoPrice": 7490000, "demoVariant": "Dual OC / 8 GB", "demoCatalogProductName": "ASUS Dual GeForce RTX 4060 OC 8GB",
+      "specs": { "lengthMm": 227.2, "widthMm": 123.24, "heightMm": 49.6, "expansionSlots": 2.5, "watts": 550, "pcie8": 1 }
+    },
+    {
+      "code": "nitro-7800", "name": "Sapphire NITRO+ Radeon RX 7800 XT", "brand": "Sapphire", "slot": "gpu",
+      "sku": "11330-01-20G", "summary": "320 mm · 16 GB", "asset": "nitro-7800",
+      "source": "https://www.sapphiretech.com/en/consumer/nitro-radeon-rx-7800-xt-16g-gddr6",
+      "demoPrice": 13990000,
+      "specs": { "lengthMm": 320, "widthMm": 134.85, "heightMm": 61.57, "expansionSlots": 3, "watts": 700, "pcie8": 2 }
+    },
+    {
+      "code": "980-pro", "name": "Samsung 980 PRO 1 TB", "brand": "Samsung", "slot": "storage",
+      "sku": "MZ-V8P1T0BW", "summary": "NVMe · M.2 2280", "asset": "980-pro",
+      "source": "https://www.samsung.com/us/business/support/owners/product/980-pro-series-1tb/",
+      "demoPrice": 1990000, "demoCatalogProductName": "SSD Samsung 980 PRO 1TB NVMe",
+      "specs": { "lengthMm": 80.15, "widthMm": 22.15, "heightMm": 2.38, "storageInterface": "NVMe", "storageSize": 2280 }
+    },
+    {
+      "code": "rm850e", "name": "Corsair RM850e 850 W", "brand": "Corsair", "slot": "psu",
+      "sku": "CP-9020263-WW", "summary": "ATX · 140 mm", "asset": "rm850e",
+      "source": "https://www.corsair.com/ww/en/p/psu/CP-9020263-WW/rme-series-rm850e-fully-modular-low-noise-atx-power-supply-cp-9020263-ww",
+      "demoPrice": 2990000,
+      "specs": { "lengthMm": 140, "widthMm": 150, "heightMm": 86, "form": "ATX", "watts": 850, "pcie8": 3, "eps8": 2, "atx24": true }
+    },
+    {
+      "code": "hyper-212", "name": "Cooler Master Hyper 212 Black", "brand": "Cooler Master", "slot": "cooler",
+      "sku": "RR-S4KK-25SN-R1", "summary": "Tản khí 152 mm", "asset": "hyper-212",
+      "source": "https://www.coolermaster.com/en-global/products/RR-S4KK-25SN-R1.html",
+      "demoPrice": 790000,
+      "specs": { "lengthMm": 125, "widthMm": 74, "heightMm": 152, "form": "air", "coolerSockets": ["AM5", "AM4"] }
+    },
+    {
+      "code": "lf-360", "name": "ARCTIC Liquid Freezer III 360", "brand": "ARCTIC", "slot": "cooler",
+      "sku": "ACFRE00136A", "summary": "Radiator trước 360 mm", "asset": "lf-360",
+      "source": "https://www.arctic.de/en/Liquid-Freezer-III-360/ACFRE00136A",
+      "demoPrice": 2590000,
+      "specs": { "lengthMm": 398, "widthMm": 120, "heightMm": 38, "form": "front", "frontRadiatorSize": 360, "coolerSockets": ["AM5", "AM4"] }
+    }
+  ],
+  "presets": [
+    { "code": "north-tan-nuoc", "name": "North tản nước", "parts": ["north", "b650m", "r5-7600", "fury-32", "dual-4060", "980-pro", "rm850e", "lf-360"] },
+    { "code": "pop-mini-tan-khi", "name": "Pop Mini tản khí", "parts": ["pop-mini", "b650m", "r5-7600", "fury-32", "nitro-7800", "980-pro", "rm850e", "hyper-212"] },
+    { "code": "kiem-tra-gpu", "name": "GPU vướng tản trước", "parts": ["north", "b650m", "r5-7600", "fury-32", "nitro-7800", "980-pro", "rm850e", "lf-360"] }
+  ]
+}

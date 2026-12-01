@@ -1,13 +1,17 @@
 using System.Diagnostics;
 using System.Net;
+using System.Text.Json;
 using System.Text.RegularExpressions;
+using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using TechZone.Data;
 using TechZone.Models;
+using TechZone.Services;
 
 internal static class ThesisDemo
 {
@@ -22,9 +26,40 @@ internal static class ThesisDemo
         if (args is ["load", var url] && Uri.TryCreate(url, UriKind.Absolute, out var origin)
             && origin.IsLoopback && origin.Scheme == Uri.UriSchemeHttp && origin.AbsolutePath == "/")
             return await MeasureAsync(origin, config);
+        if (args is ["check-pc", var manifest, var database])
+            return await CheckPcAsync(manifest, database);
 
-        Console.Error.WriteLine("do-an seed <db> demo|load   |   do-an load http://127.0.0.1:<port>");
+        Console.Error.WriteLine("do-an seed <db> demo|load   |   do-an load http://127.0.0.1:<port>   |   do-an check-pc <manifest> <db>");
         return 2;
+    }
+
+    private static async Task<int> CheckPcAsync(string manifest, string database)
+    {
+        Console.OutputEncoding = System.Text.Encoding.UTF8;
+        try
+        {
+            var builder = WebApplication.CreateBuilder(new WebApplicationOptions { EnvironmentName = Environments.Production });
+            builder.Configuration["PcBuilder:Manifest"] = Path.GetFullPath(manifest);
+            var catalog = new PcBuilderCatalog(builder.Configuration, builder.Environment);
+            if (!catalog.Enabled || catalog.Presets.Length == 0)
+                throw new InvalidOperationException("Hồ sơ chưa có cấu hình mở bán.");
+
+            var connection = new SqliteConnectionStringBuilder
+            {
+                DataSource = Path.GetFullPath(database), Mode = SqliteOpenMode.ReadOnly, Pooling = false,
+            };
+            var options = new DbContextOptionsBuilder<AppDbContext>().UseSqlite(connection.ToString()).Options;
+            await using var db = new AppDbContext(options);
+            await catalog.PrepareAsync(db);
+            Console.WriteLine($"Hồ sơ đạt kiểm tra dữ liệu. {catalog.Parts.Count} linh kiện, {catalog.Presets.Length} cấu hình.");
+            return 0;
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or ArgumentException or
+            JsonException or InvalidOperationException or SqliteException)
+        {
+            Console.Error.WriteLine(error.Message);
+            return 1;
+        }
     }
 
     private static string Required(IConfiguration config, string key) =>

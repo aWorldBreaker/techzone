@@ -5,7 +5,7 @@
     var vi = CultureInfo.GetCultureInfo("vi-VN");
     var need = ProductNeed.Find(Model.NhuCau)!;
     var routes = (Dictionary<string, string>)ViewData["NeedShoppingRoute"]!;
-    var productData = new ViewDataDictionary(ViewData) { ["NeedShoppingKey"] = need.Key };
+    var productData = new ViewDataDictionary(ViewData) { ["ProductCardNeed"] = need };
     var modes = new[]
     {
         (ProductFilterViewModel.CheDoMocGia, "Thêm tiền được gì?"),
@@ -14,6 +14,10 @@
     var budget = Model.GiaDen.GetValueOrDefault();
     string Money(decimal amount) => amount.ToString("N0", vi) + "đ";
     string Share(decimal amount, decimal total) => (amount / total * 100m).ToString("0.####", CultureInfo.InvariantCulture) + "%";
+    Dictionary<string, string> BudgetRoute(decimal amount) => new(routes)
+    {
+        ["GiaDen"] = amount.ToString(CultureInfo.InvariantCulture),
+    };
 }
 
 <section class="need-shop" id="chon-cach-mua" aria-label="Cách mua theo nhu cầu" tabindex="-1">
@@ -43,9 +47,13 @@
         }
     </div>
 
+    @if (TempData["NeedBundleError"] is string bundleError)
+    {
+        <p class="alert alert-error" role="alert">@bundleError</p>
+    }
     @if (Model.CheDoNhuCau is not null && !Model.CoNganSach)
     {
-        <p class="need-shop-message" id="need-budget-help">Nhập ngân sách bằng đồng, lớn hơn 0, để xem gợi ý.</p>
+        <p class="need-shop-message" id="need-budget-help">Nhập số tiền nguyên từ 1đ để xem gợi ý.</p>
     }
     else if (Model.MocGia is { } step)
     {
@@ -119,9 +127,9 @@
                 <a href="#catalog-results">Xem danh mục</a>
                 @if (step.Next is { } target)
                 {
-                    var targetRoute = new Dictionary<string, string>(routes) { ["GiaDen"] = target.Price.ToString(CultureInfo.InvariantCulture) };
-                    <a asp-action="Index" asp-fragment="chon-cach-mua" asp-all-route-data="targetRoute"
-                       class="btn btn-secondary">Dùng mốc @Money(target.Price)</a>
+                    var targetBudget = decimal.Ceiling(target.Price);
+                    <a asp-action="Index" asp-fragment="chon-cach-mua" asp-all-route-data="@BudgetRoute(targetBudget)"
+                       class="btn btn-secondary">Dùng mốc @Money(targetBudget)</a>
                 }
             </div>
         </div>
@@ -186,12 +194,27 @@
                 <div class="need-shop-actions">
                     <p class="need-shop-total">Tạm tính hai món <span class="price-tag"><strong class="price-amount">@Money(total)</strong></span></p>
                     <a href="#catalog-results">Xem danh mục</a>
+                    <form asp-controller="Cart" asp-action="AddNeedBundle" method="post">
+                        <input type="hidden" name="nhuCau" value="@need.Key" />
+                        <input type="hidden" name="giaDen" value="@budget.ToString("0", CultureInfo.InvariantCulture)" />
+                        <input type="hidden" name="monChinhId" value="@main.Product.Id" />
+                        <input type="hidden" name="bienTheChinhId" value="@main.Variant?.Id" />
+                        <input type="hidden" name="monKemId" value="@accessory.Product.Id" />
+                        <input type="hidden" name="bienTheKemId" value="@accessory.Variant?.Id" />
+                        <input type="hidden" name="returnUrl" value="@Url.Action("Index", "Products", routes, null, null, "chon-cach-mua")" />
+                        <button type="submit" class="btn btn-primary">Thêm cả bộ vào giỏ</button>
+                    </form>
                 </div>
             }
             else if (bundle.Shortfall is { } shortfall)
             {
-                <p class="need-shop-message">Cần thêm <strong>@Money(shortfall)</strong> để ghép cặp rẻ nhất còn hàng.</p>
-                <a href="#need-budget">Sửa ngân sách</a>
+                var minimumBudget = decimal.Ceiling(budget + shortfall);
+                <p class="need-shop-message">Cần thêm <strong>@Money(minimumBudget - budget)</strong> để ghép cặp rẻ nhất còn hàng.</p>
+                <div class="need-shop-actions">
+                    <a href="#need-budget">Sửa ngân sách</a>
+                    <a asp-action="Index" asp-fragment="chon-cach-mua" asp-all-route-data="@BudgetRoute(minimumBudget)"
+                       class="btn btn-secondary">Dùng mốc @Money(minimumBudget)</a>
+                </div>
             }
         </div>
     }

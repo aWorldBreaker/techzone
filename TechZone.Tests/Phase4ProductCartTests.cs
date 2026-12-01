@@ -516,6 +516,115 @@ public class Phase4ProductCartTests
         }
     }
 
+    [Fact]
+    public async Task ThemBoTuDanhMuc_ThemMoiMonMotCai_DungPhienBanVaNganSach()
+    {
+        var db = TempDbPath();
+        try
+        {
+            using var services = BuildServices(db);
+            var (main, mainVariant, alternateVariant, accessory, accessoryVariant) = await SeedNeedBundleAsync(services);
+            using var harness = new CartHarness(services);
+            harness.DatGioVaoSession([new CartLine { ProductId = main, VariantId = alternateVariant, SoLuong = 1 }]);
+
+            var (result, tempData) = await harness.AddNeedBundleAsync(main, mainVariant, accessory, accessoryVariant, 9_000_000m);
+
+            var redirect = Assert.IsType<RedirectToActionResult>(result);
+            Assert.Equal(nameof(CartController.Index), redirect.ActionName);
+            Assert.Null(redirect.ControllerName);
+            Assert.NotNull(tempData["Success"]);
+            Assert.Collection(harness.DocGio(),
+                line => Assert.Equal((main, (int?)alternateVariant, 1), (line.ProductId, line.VariantId, line.SoLuong)),
+                line => Assert.Equal((main, (int?)mainVariant, 1), (line.ProductId, line.VariantId, line.SoLuong)),
+                line => Assert.Equal((accessory, (int?)accessoryVariant, 1), (line.ProductId, line.VariantId, line.SoLuong)));
+        }
+        finally
+        {
+            DeleteDb(db);
+        }
+    }
+
+    [Fact]
+    public async Task ThemBoTuDanhMuc_TuChoiPhienBanTonKhoVaGiaThayDoi_KhongGhiMotPhan()
+    {
+        var db = TempDbPath();
+        try
+        {
+            using var services = BuildServices(db);
+            var (main, mainVariant, alternateVariant, accessory, accessoryVariant) = await SeedNeedBundleAsync(services);
+            using var harness = new CartHarness(services);
+            harness.DatGioVaoSession([new CartLine { ProductId = main, VariantId = alternateVariant, SoLuong = 1 }]);
+
+            async Task RejectAsync(int? variant, decimal budget, string reason)
+            {
+                var (result, tempData) = await harness.AddNeedBundleAsync(main, mainVariant, accessory, variant, budget);
+                var redirect = Assert.IsType<RedirectToActionResult>(result);
+                Assert.Equal("Products", redirect.ControllerName);
+                Assert.Equal("chon-cach-mua", redirect.Fragment);
+                Assert.Contains(reason, Assert.IsType<string>(tempData["NeedBundleError"]));
+                var original = Assert.Single(harness.DocGio());
+                Assert.Equal((main, (int?)alternateVariant, 1), (original.ProductId, original.VariantId, original.SoLuong));
+            }
+
+            await RejectAsync(mainVariant, 9_000_000m, "Phiên bản");
+            await RejectAsync(null, 9_000_000m, "Phiên bản");
+
+            using var scope = services.CreateScope();
+            var ctx = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            var now = DateTime.Now;
+            var sale = new FlashSale
+            {
+                ProductId = main, GiaSale = 6_500_000m, GioiHanSL = 1,
+                BatDau = now.AddHours(-1), KetThuc = now.AddHours(1)
+            };
+            ctx.FlashSales.Add(sale);
+            await ctx.SaveChangesAsync();
+            await RejectAsync(accessoryVariant, 8_000_000m, "không còn đủ suất Flash Sale");
+            sale.DaBan = 1;
+            await ctx.SaveChangesAsync();
+            await RejectAsync(accessoryVariant, 8_000_000m, "vượt ngân sách");
+
+            var mainProduct = await ctx.Products.SingleAsync(p => p.Id == main);
+            mainProduct.TonKho = 1;
+            await ctx.SaveChangesAsync();
+            await RejectAsync(accessoryVariant, 9_000_000m, "Điện thoại thử chỉ còn 1");
+            mainProduct.TonKho = 3;
+            var accessoryProduct = await ctx.Products.SingleAsync(p => p.Id == accessory);
+            accessoryProduct.TonKho = 0;
+            await ctx.SaveChangesAsync();
+            await RejectAsync(accessoryVariant, 9_000_000m, "Tai nghe thử chỉ còn 0");
+        }
+        finally
+        {
+            DeleteDb(db);
+        }
+    }
+
+    private static async Task<(int Main, int MainVariant, int AlternateVariant, int Accessory, int AccessoryVariant)>
+        SeedNeedBundleAsync(ServiceProvider services)
+    {
+        await EnsureDbAsync(services);
+        using var scope = services.CreateScope();
+        var ctx = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var brand = new Brand { Ten = "Hãng thử" };
+        var standard = new ProductVariant { TenBienThe = "256GB" };
+        var upgrade = new ProductVariant { TenBienThe = "512GB", GiaThem = 500_000m };
+        var color = new ProductVariant { TenBienThe = "Trắng", GiaThem = 200_000m };
+        var main = new Product
+        {
+            Ten = "Điện thoại thử", Gia = 7_500_000m, TonKho = 3, Brand = brand,
+            Category = new Category { Slug = "dien-thoai", Ten = "Điện thoại" }, Variants = [standard, upgrade]
+        };
+        var accessory = new Product
+        {
+            Ten = "Tai nghe thử", Gia = 800_000m, TonKho = 1, Brand = brand,
+            Category = new Category { Slug = "tai-nghe", Ten = "Tai nghe" }, Variants = [color]
+        };
+        ctx.Products.AddRange(main, accessory);
+        await ctx.SaveChangesAsync();
+        return (main.Id, upgrade.Id, standard.Id, accessory.Id, color.Id);
+    }
+
     // ================= Harness / helpers =================
 
     private sealed class CartHarness : IDisposable
@@ -569,6 +678,16 @@ public class Phase4ProductCartTests
             var ctrl = TaoCartController(scope);
             var ketQua = await ctrl.Remove(productId, variantId);
             return (ketQua, ctrl.TempData);
+        }
+
+        public async Task<(IActionResult Result, ITempDataDictionary TempData)> AddNeedBundleAsync(
+            int main, int? mainVariant, int accessory, int? accessoryVariant, decimal budget)
+        {
+            using var scope = _services.CreateScope();
+            var ctrl = TaoCartController(scope);
+            var result = await ctrl.AddNeedBundle("chup-anh", main, mainVariant, accessory, accessoryVariant, budget,
+                returnUrl: null, CancellationToken.None);
+            return (result, ctrl.TempData);
         }
 
         private CartController TaoCartController(IServiceScope scope)

@@ -752,6 +752,48 @@ public class ProductsSortTests
     }
 
     [Fact]
+    public async Task MuaTheoNhuCau_NganSachKhongHopLe_KhongAnKetQuaDanhMuc()
+    {
+        var db = TempDbPath();
+        try
+        {
+            using var services = BuildServices(db);
+            var (headphones, _, brandId, _) = await SeedCatBrandAsync(services);
+            await SeedProductsAsync(services, new[]
+            {
+                new Product { Id = 101, Ten = "Tai nghe thử", CategoryId = headphones, BrandId = brandId, Gia = 900_000, TonKho = 1 },
+            });
+
+            foreach (var mode in new[] { ProductFilterViewModel.CheDoMocGia, ProductFilterViewModel.CheDoGhepBo })
+            {
+                foreach (var budget in new[] { -1m, 0m, 500_000.5m })
+                {
+                    var result = await GoiIndexModelAsync(services, new ProductFilterViewModel
+                    {
+                        NhuCau = "nghe-nhac", CheDoNhuCau = mode, GiaDen = budget
+                    });
+                    Assert.Equal(mode, result.CheDoNhuCau);
+                    Assert.Null(result.GiaDen);
+                    Assert.Null(result.MocGia);
+                    Assert.Null(result.GhepBo);
+                    Assert.Equal(101, Assert.Single(result.KetQua).Id);
+                }
+            }
+
+            var catalog = await GoiIndexModelAsync(services, new ProductFilterViewModel
+            {
+                NhuCau = "nghe-nhac", GiaDen = 500_000.5m
+            });
+            Assert.Equal(500_000.5m, catalog.GiaDen);
+            Assert.Empty(catalog.KetQua);
+        }
+        finally
+        {
+            DeleteDb(db);
+        }
+    }
+
+    [Fact]
     public async Task MuaTheoNhuCau_LocRamVaDungLuongTrenCungBienThe_TinhDungGia()
     {
         var db = TempDbPath();

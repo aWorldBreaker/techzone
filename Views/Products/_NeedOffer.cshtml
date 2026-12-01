@@ -2,7 +2,8 @@
 @using System.Globalization
 @{
     var vi = CultureInfo.GetCultureInfo("vi-VN");
-    var need = (string?)ViewData["NeedShoppingKey"];
+    var need = ViewData["ProductCardNeed"] as ProductNeed;
+    var needKey = need?.CategorySlugs.Contains(Model.Product.Category.Slug) == true ? need.Key : null;
 }
 
 <div class="need-shop-product">
@@ -11,7 +12,7 @@
     </div>
     <div>
         <h3>
-            <a asp-action="Details" asp-route-id="@Model.Product.Id" asp-route-NhuCau="@need"
+            <a asp-action="Details" asp-route-id="@Model.Product.Id" asp-route-NhuCau="@needKey"
                asp-route-variantId="@Model.Variant?.Id">@Model.Product.Ten</a>
         </h3>
         @if (Model.Variant is not null)

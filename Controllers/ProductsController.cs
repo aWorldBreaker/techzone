@@ -112,6 +112,8 @@ public class ProductsController : Controller
             filter.MonKemId = null;
         }
         var needShopping = filter.CheDoNhuCau is not null && filter.CoNganSach;
+        if (filter.CheDoNhuCau is not null && !needShopping)
+            filter.GiaDen = null;
         if (need is not null)
             scope = scope.Where(p => need.CategorySlugs.Contains(p.Category.Slug));
         if (filter.CategoryId.HasValue)
@@ -240,6 +242,8 @@ public class ProductsController : Controller
         var session = HttpContext.Features.Get<Microsoft.AspNetCore.Http.Features.ISessionFeature>()?.Session;
         if (session is not null)
         {
+            if (filter.GhepBo is { Main: not null, Accessory: not null } && session.GetString("TechZone.NeedBundle") is null)
+                session.SetString("TechZone.NeedBundle", "1");
             var picked = CompareSelection.Read(session).Select(p => p.ProductId).ToArray();
             var available = picked.Length == 0 ? [] : await _db.Products.AsNoTracking()
                 .Where(p => picked.Contains(p.Id)).Select(p => new { p.Id, p.CategoryId }).ToListAsync();

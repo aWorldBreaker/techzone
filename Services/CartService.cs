@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using TechZone.Data;
@@ -68,12 +69,76 @@ public class CartService
     public void Add(int productId, int? variantId, int soLuong)
     {
         var lines = GetLines();
+        AddLine(lines, productId, variantId, soLuong);
+        Save(lines);
+    }
+
+    private static CartLine AddLine(List<CartLine> lines, int productId, int? variantId, int soLuong)
+    {
         var line = lines.FirstOrDefault(l => l.ProductId == productId && l.VariantId == variantId);
         if (line is null)
-            lines.Add(new CartLine { ProductId = productId, VariantId = variantId, SoLuong = soLuong });
-        else
-            line.SoLuong += soLuong;
+        {
+            line = new CartLine { ProductId = productId, VariantId = variantId };
+            lines.Add(line);
+        }
+        line.SoLuong += soLuong;
+        return line;
+    }
+
+    internal async Task<string?> AddNeedBundleAsync(ProductNeed need,
+        (int ProductId, int? VariantId) main, (int ProductId, int? VariantId) accessory,
+        decimal budget, CancellationToken cancellationToken)
+    {
+        var ids = new[] { main.ProductId, accessory.ProductId };
+        var products = await _db.Products.AsNoTracking().Where(p => ids.Contains(p.Id))
+            .Include(p => p.Category).Include(p => p.Variants).ToDictionaryAsync(p => p.Id, cancellationToken);
+        if (!products.TryGetValue(main.ProductId, out var mainProduct) || !need.CategorySlugs.Contains(mainProduct.Category.Slug) ||
+            !products.TryGetValue(accessory.ProductId, out var accessoryProduct) || accessoryProduct.Category.Slug != need.Accessory.Slug)
+            return "Một món trong bộ không còn phù hợp với nhu cầu này. Hãy chọn lại bộ.";
+
+        await Session.LoadAsync(cancellationToken);
+        var lines = GetLines();
+        var now = DateTime.Now;
+        var total = 0m;
+        foreach (var (product, variantId) in new[] { (mainProduct, main.VariantId), (accessoryProduct, accessory.VariantId) })
+        {
+            var variant = product.Variants.FirstOrDefault(v => v.Id == variantId);
+            if (variant is null && (variantId.HasValue || product.Variants.Count > 0))
+                return $"Phiên bản đã chọn của {product.Ten} không còn hợp lệ. Hãy chọn lại bộ.";
+
+            var inCart = lines.Where(line => line.ProductId == product.Id).ToArray();
+            var quantity = inCart.Sum(line => (long)line.SoLuong) + 1;
+            if (quantity > product.TonKho)
+                return $"{product.Ten} chỉ còn {product.TonKho} sản phẩm trong kho. Hãy kiểm tra giỏ hàng hoặc chọn món khác.";
+
+            var selected = AddLine(lines, product.Id, variantId, 1);
+            var price = await _gia.TinhGiaAsync(product, variant?.GiaThem ?? 0m, selected.SoLuong, now);
+            if (price.FlashSaleId is { } saleId && quantity > price.FlashSaleRemaining)
+            {
+                long saleQuantity = selected.SoLuong;
+                foreach (var other in inCart.Where(line => line != selected))
+                {
+                    // Phụ thu phiên bản không ảnh hưởng đến lượt Flash Sale áp dụng.
+                    var otherPrice = await _gia.TinhGiaAsync(product, 0m, other.SoLuong, now);
+                    if (otherPrice.FlashSaleId == saleId)
+                        saleQuantity += other.SoLuong;
+                }
+                if (saleQuantity > price.FlashSaleRemaining)
+                    return $"{product.Ten} không còn đủ suất Flash Sale cho các phiên bản trong giỏ. Hãy điều chỉnh giỏ hoặc chọn món khác.";
+            }
+            total += price.DonGia;
+        }
+
+        if (total > budget)
+        {
+            var amount = total.ToString("N0", CultureInfo.GetCultureInfo("vi-VN"));
+            return $"Tạm tính hai món hiện là {amount}đ, vượt ngân sách. Hãy chọn lại bộ hoặc tăng ngân sách.";
+        }
+
+        cancellationToken.ThrowIfCancellationRequested();
         Save(lines);
+        await Session.CommitAsync(cancellationToken);
+        return null;
     }
 
     public void UpdateSoLuong(int productId, int? variantId, int soLuong)

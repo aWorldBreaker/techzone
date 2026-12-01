@@ -205,7 +205,8 @@
             </div>
             <div class="form-group">
                 <label for="GiaDen">Giá đến (đ)</label>
-                <input id="GiaDen" name="GiaDen" type="number" min="0" step="any" class="form-control" value="@Model.GiaDen" />
+                <input id="GiaDen" name="GiaDen" type="number" min="@(Model.CheDoNhuCau is null ? 0 : 1)"
+                       step="@(Model.CheDoNhuCau is null ? "any" : "1")" class="form-control" value="@Model.GiaDen" />
             </div>
         </div>
         <div class="choice-row price-presets" hidden aria-label="Mức giá nhanh">

@@ -64,6 +64,34 @@ public class CartController : Controller
         return RedirectToAction(nameof(Index));
     }
 
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> AddNeedBundle(string? nhuCau, int monChinhId, int? bienTheChinhId,
+        int monKemId, int? bienTheKemId, decimal giaDen, string? returnUrl, CancellationToken cancellationToken)
+    {
+        var need = ProductNeed.Find(nhuCau);
+        if (!ModelState.IsValid || need is null || monChinhId <= 0 || monKemId <= 0 || monChinhId == monKemId ||
+            giaDen <= 0 || giaDen != decimal.Truncate(giaDen))
+            return BadRequest();
+
+        var error = await _cart.AddNeedBundleAsync(need, (monChinhId, bienTheChinhId), (monKemId, bienTheKemId),
+            giaDen, cancellationToken);
+        if (error is not null)
+        {
+            TempData["NeedBundleError"] = error;
+            if (returnUrl is not null && returnUrl.EndsWith("#chon-cach-mua", StringComparison.Ordinal) && Url.IsLocalUrl(returnUrl))
+                return LocalRedirect(returnUrl);
+            return RedirectToAction("Index", "Products", new
+            {
+                NhuCau = need.Key, CheDoNhuCau = ProductFilterViewModel.CheDoGhepBo,
+                GiaDen = giaDen, MonChinhId = monChinhId, MonKemId = monKemId
+            }, "chon-cach-mua");
+        }
+
+        TempData["Success"] = "Đã thêm cả bộ vào giỏ hàng.";
+        return RedirectToAction(nameof(Index));
+    }
+
     /// <summary>
     /// Mua combo 1 lan (Sprint 3 — B-7): neu co comboId thi them TAT CA mon
     /// cua combo theo so luong moi mon (SoLuong mon x so bo) va luu comboId

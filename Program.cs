@@ -142,25 +142,22 @@ app.UseRouting();
 app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
-if (app.Services.GetRequiredService<PcBuilderCatalog>().Enabled)
+var sessionCookie = app.Services.GetRequiredService<Microsoft.Extensions.Options.IOptions<SessionOptions>>().Value.Cookie.Name!;
+// Session commits the whole document. Cover its commit as well as reads and writes from other request paths.
+var sessionLocks = Enumerable.Range(0, 256).Select(_ => new SemaphoreSlim(1, 1)).ToArray();
+app.Use(async (context, next) =>
 {
-    var sessionCookie = app.Services.GetRequiredService<Microsoft.Extensions.Options.IOptions<SessionOptions>>().Value.Cookie.Name!;
-    // Session commits the whole document. Cover its commit as well as reads and writes from other request paths.
-    var sessionLocks = Enumerable.Range(0, 256).Select(_ => new SemaphoreSlim(1, 1)).ToArray();
-    app.Use(async (context, next) =>
+    var cookie = context.Request.Cookies[sessionCookie];
+    if (string.IsNullOrEmpty(cookie))
     {
-        var cookie = context.Request.Cookies[sessionCookie];
-        if (string.IsNullOrEmpty(cookie))
-        {
-            await next(context);
-            return;
-        }
-        var gate = sessionLocks[(uint)StringComparer.Ordinal.GetHashCode(cookie) % (uint)sessionLocks.Length];
-        await gate.WaitAsync(context.RequestAborted);
-        try { await next(context); }
-        finally { gate.Release(); }
-    });
-}
+        await next(context);
+        return;
+    }
+    var gate = sessionLocks[(uint)StringComparer.Ordinal.GetHashCode(cookie) % (uint)sessionLocks.Length];
+    await gate.WaitAsync(context.RequestAborted);
+    try { await next(context); }
+    finally { gate.Release(); }
+});
 app.UseSession();
 
 app.MapControllerRoute(

@@ -1,0 +1,1072 @@
+[
+  {
+    "key": "redmi-note-15-pro-5g",
+    "name": "REDMI Note 15 Pro 5G",
+    "category": "dien-thoai",
+    "brand": "Xiaomi",
+    "price": 9990000,
+    "stock": 34,
+    "description": "Màn hình AMOLED rộng và pin 6.580 mAh cho những ngày dùng máy liên tục.",
+    "source": "https://www.mi.com/vn/product/redmi-note-15-pro-5g/specs",
+    "photos": [
+      "https://i02.appmifile.com/351_item_vn/30/12/2025/4c7fd66cab127657a37fca65a4a68588.png?w=720&f=webp"
+    ],
+    "specs": { "Chip": "MediaTek Dimensity 7400-Ultra", "Ram": "8GB", "Rom": "256GB", "ManHinh": "6,83 inch AMOLED 120 Hz", "Camera": "200MP + 8MP", "Pin": "6.580 mAh", "ThongSoKhac": "Kháng nước: IP69K, Sạc: 45 W" },
+    "sale": 8990000,
+    "featured": true,
+    "variants": [
+      {"ram":"8GB","storage":"256GB","extra":0},
+      {"ram":"12GB","storage":"256GB","extra":700000},
+      {"ram":"12GB","storage":"512GB","extra":1700000}
+    ]
+  },
+  {
+    "key": "xiaomi-17",
+    "name": "Xiaomi 17",
+    "category": "dien-thoai",
+    "brand": "Xiaomi",
+    "price": 24990000,
+    "stock": 15,
+    "description": "Điện thoại 6,3 inch gọn tay với camera tele Leica và pin 6.330 mAh.",
+    "source": "https://www.mi.com/vn/product/xiaomi-17/specs",
+    "photos": [
+      "https://i02.appmifile.com/525_item_vn/24/02/2026/3f392c9ebe960a14e1acc4d5e7e3dae7.png?w=720&f=webp"
+    ],
+    "specs": { "Chip": "Snapdragon 8 Elite Gen 5", "Ram": "12GB", "Rom": "256GB", "ManHinh": "6,3 inch OLED 120 Hz", "Camera": "50MP Leica", "Pin": "6.330 mAh", "ThongSoKhac": "Sạc không dây: 50 W, Kháng nước: IP68" },
+    "featured": true,
+    "variants": [
+      {"ram":"12GB","storage":"256GB","extra":0},
+      {"ram":"12GB","storage":"512GB","extra":2200000}
+    ]
+  },
+  {
+    "key": "galaxy-watch8-40mm",
+    "name": "Samsung Galaxy Watch8 40 mm Bluetooth",
+    "category": "dong-ho",
+    "brand": "Samsung",
+    "price": 7490000,
+    "stock": 14,
+    "description": "Bản 40 mm có thân nhỏ cho người thích mặt đồng hồ gọn.",
+    "source": "https://www.samsung.com/vn/watches/galaxy-watch/galaxy-watch8-40mm-silver-bluetooth-sm-l320nzsaxxv/",
+    "photos": [
+      "https://images.samsung.com/is/image/samsung/assets/vn/galaxy-watch8/feature/galaxy-watch8-design-colors-silver-perspective.jpg?wid=640&fmt=jpg"
+    ],
+    "specs": { "ManHinh": "Super AMOLED", "Pin": "325 mAh", "ThongSoKhac": "Kết nối: Bluetooth, Kích cỡ: 40 mm" },
+    "sale": 6390000,
+    "featured": true
+  },
+  {
+    "key": "g502-x-plus-wireless-lightforce",
+    "name": "Chuột Logitech G502 X PLUS",
+    "category": "gaming",
+    "brand": "Logitech",
+    "price": 3290000,
+    "stock": 16,
+    "description": "Bản màu đen dùng công tắc quang cơ LIGHTFORCE và núm cuộn hai chế độ.",
+    "source": "https://www.logitechg.com/vi-vn/shop/p/g502-x-plus-wireless-lightforce",
+    "photos": [
+      "https://resource.logitechg.com/c_fill,w_720,q_auto,f_auto,dpr_1.0/d_transparent.gif/content/dam/gaming/en/products/g502x-plus/2026-update/gallery/g502-x-plus-top-angle-black-gallery-1.png",
+      "https://resource.logitechg.com/c_fill,w_720,q_auto,f_auto,dpr_1.0/d_transparent.gif/content/dam/gaming/en/products/g502x-plus/2026-update/gallery/g502-x-plus-profile-angle-black-gallery-4.png"
+    ],
+    "specs": { "ThongSoKhac": "Cảm biến: HERO 44K, DPI: 100–44.000, Kết nối: LIGHTSPEED, Đèn: LIGHTSYNC RGB" },
+    "sale": 2890000,
+    "featured": true
+  },
+  {
+    "key": "asus-zenbook-14-oled-ux3405",
+    "name": "ASUS Zenbook 14 OLED (UX3405)",
+    "category": "laptop",
+    "brand": "ASUS",
+    "price": 29290000,
+    "stock": 10,
+    "description": "Laptop 14 inch màn OLED với pin 75 Wh, phù hợp mang theo khi đi học hoặc đi làm.",
+    "source": "https://www.asus.com/vn/laptops/for-home/zenbook/asus-zenbook-14-oled-ux3405/techspec/",
+    "photos": [
+      "https://dlcdnwebimgs.asus.com/gain/9b03114e-202a-4769-838d-6645439d9a9c/w800/fwebp",
+      "https://dlcdnwebimgs.asus.com/gain/d4dd317e-e0b2-4198-a316-f771c5af04a2/w800/fwebp"
+    ],
+    "specs": { "Chip": "Intel Core Ultra 5 225H", "Ram": "16GB", "Rom": "512GB SSD", "Pin": "75 Wh", "ManHinh": "14 inch OLED WUXGA", "CardDoHoa": "Intel Arc" },
+    "sale": 27990000,
+    "featured": true
+  },
+  {
+    "key": "dual-rtx4060-o8g",
+    "name": "ASUS Dual GeForce RTX 4060 OC 8GB",
+    "category": "linh-kien-pc",
+    "brand": "ASUS",
+    "price": 8990000,
+    "stock": 8,
+    "description": "Card đồ họa hai quạt cho máy bàn, trang bị 8 GB VRAM GDDR6.",
+    "source": "https://www.asus.com/vn/motherboards-components/graphics-cards/dual/dual-rtx4060-o8g/techspec/",
+    "photos": [
+      "https://dlcdnwebimgs.asus.com/gain/5115cf8f-23b5-4e3c-a147-561a4764bfa3/w800/fwebp"
+    ],
+    "specs": { "CardDoHoa": "NVIDIA GeForce RTX 4060", "ThongSoKhac": "VRAM: 8 GB GDDR6, Bus bộ nhớ: 128 bit, Nhân CUDA: 3.072" },
+    "sale": 8490000,
+    "featured": true
+  },
+  {
+    "key": "xiaomi-power-bank-10000mah-22w-lite",
+    "name": "Pin dự phòng Xiaomi 10.000 mAh 22,5 W Lite",
+    "category": "phu-kien",
+    "brand": "Xiaomi",
+    "price": 490000,
+    "stock": 48,
+    "description": "Pin dự phòng mỏng 15 mm có ba cổng ra để mang theo hằng ngày.",
+    "source": "https://www.mi.com/vn/product/xiaomi-power-bank-10000mah-22w-lite/specs",
+    "photos": [
+      "https://i02.appmifile.com/755_item_vn/20/08/2025/33a5e0cb622089fa9e194f89f7765020.png?w=720&f=webp"
+    ],
+    "specs": { "Pin": "10.000 mAh", "ThongSoKhac": "Công suất: 22,5 W, Cổng: USB-C và USB-A" },
+    "sale": 399000,
+    "featured": true
+  },
+  {
+    "key": "xiaomi-pad-8",
+    "name": "Xiaomi Pad 8",
+    "category": "tablet",
+    "brand": "Xiaomi",
+    "price": 10990000,
+    "stock": 22,
+    "description": "Máy chỉ dày 5,75 mm và có màn hình 144 Hz cho đọc, ghi chú và giải trí.",
+    "source": "https://www.mi.com/vn/product/xiaomi-pad-8/specs",
+    "photos": [
+      "https://i02.appmifile.com/153_item_vn/28/02/2026/531aa24b45e14e114fca4764e5f18783.png?w=720&f=webp"
+    ],
+    "specs": { "Chip": "Snapdragon 8s Gen 4", "Ram": "8GB", "Rom": "128GB", "ManHinh": "11,2 inch 3,2K 144 Hz", "Camera": "13MP", "Pin": "9.200 mAh", "ThongSoKhac": "Sạc: 45 W, Âm thanh: Dolby Atmos" },
+    "featured": true,
+    "variants": [
+      {"ram":"8GB","storage":"128GB","extra":0},
+      {"ram":"8GB","storage":"256GB","extra":1000000},
+      {"ram":"12GB","storage":"512GB","extra":2400000}
+    ]
+  },
+  {
+    "key": "redmi-buds-8-pro",
+    "name": "REDMI Buds 8 Pro",
+    "category": "tai-nghe",
+    "brand": "Xiaomi",
+    "price": 2190000,
+    "stock": 16,
+    "description": "Mẫu Pro có kết nối Bluetooth 5.4 và hộp sạc kích thước bỏ túi.",
+    "source": "https://www.mi.com/vn/product/redmi-buds-8-pro/specs",
+    "photos": [
+      "https://i02.appmifile.com/612_operator_sg/26/01/2026/02a193ff20313cadce13d5583740e598.png?w=720&f=webp"
+    ],
+    "specs": { "Pin": "54 mAh mỗi tai, hộp 480 mAh", "ThongSoKhac": "Kết nối: Bluetooth 5.4, Profile: A2DP/HFP/AVRCP" },
+    "featured": true
+  },
+  {
+    "key": "galaxy-a56-5g",
+    "name": "Samsung Galaxy A56 5G",
+    "category": "dien-thoai",
+    "brand": "Samsung",
+    "price": 11269000,
+    "stock": 25,
+    "description": "Màn hình AMOLED 120 Hz và ba camera sau, gồm camera góc siêu rộng 12 MP.",
+    "source": "https://www.samsung.com/vn/smartphones/galaxy-a/galaxy-a56-5g-awesome-lightgray-256gb-sm-a566bzauxxv/",
+    "photos": [
+      "https://images.samsung.com/is/image/samsung/p6pim/vn/sm-a566bzauxxv/gallery/vn-galaxy-a56-5g-sm-a566-sm-a566bzauxxv-thumb-545211882?wid=720&hei=720&fmt=png-alpha"
+    ],
+    "specs": { "Chip": "Exynos 1580", "Ram": "12GB", "Rom": "256GB", "ManHinh": "6,7 inch Super AMOLED 120 Hz", "Camera": "50MP + 12MP + 5MP", "Pin": "5.000 mAh", "ThongSoKhac": "Sạc: 45 W, Kháng nước: IP67" },
+    "sale": 9990000
+  },
+  {
+    "key": "redmi-note-15",
+    "name": "REDMI Note 15",
+    "category": "dien-thoai",
+    "brand": "Xiaomi",
+    "price": 5990000,
+    "stock": 43,
+    "description": "Mẫu 4G có màn hình AMOLED 120 Hz và khe mở rộng bộ nhớ.",
+    "source": "https://www.mi.com/vn/product/redmi-note-15/specs",
+    "photos": [
+      "https://i02.appmifile.com/501_item_vn/30/12/2025/51d113f5f8bb2445ca76ece048d6a1f8.png?w=720&f=webp"
+    ],
+    "specs": { "Chip": "MediaTek Helio G100-Ultra", "Ram": "6GB", "Rom": "128GB", "ManHinh": "6,77 inch AMOLED 120 Hz", "Camera": "108MP + 2MP", "Pin": "6.000 mAh", "ThongSoKhac": "Kháng nước: IP64, Thẻ nhớ: microSD" },
+    "sale": 5490000,
+    "variants": [
+      {"ram":"6GB","storage":"128GB","extra":0},
+      {"ram":"8GB","storage":"128GB","extra":400000},
+      {"ram":"8GB","storage":"256GB","extra":900000}
+    ]
+  },
+  {
+    "key": "redmi-note-15-5g",
+    "name": "REDMI Note 15 5G",
+    "category": "dien-thoai",
+    "brand": "Xiaomi",
+    "price": 7190000,
+    "stock": 22,
+    "description": "Máy có kết nối 5G, thân mỏng và camera góc siêu rộng.",
+    "source": "https://www.mi.com/vn/product/redmi-note-15-5g/specs",
+    "photos": [
+      "https://i02.appmifile.com/443_item_vn/09/01/2026/03461086049e3771005a2add9ea6508d.png?w=720&f=webp"
+    ],
+    "specs": { "Chip": "Snapdragon 6 Gen 3", "Ram": "6GB", "Rom": "128GB", "ManHinh": "6,77 inch AMOLED 120 Hz", "Camera": "108MP + 8MP", "Pin": "5.520 mAh", "ThongSoKhac": "Kháng nước: IP66, Mạng: 5G" },
+    "variants": [
+      {"ram":"6GB","storage":"128GB","extra":0},
+      {"ram":"8GB","storage":"256GB","extra":850000}
+    ]
+  },
+  {
+    "key": "redmi-note-15-pro-plus-5g",
+    "name": "REDMI Note 15 Pro+ 5G",
+    "category": "dien-thoai",
+    "brand": "Xiaomi",
+    "price": 11990000,
+    "stock": 16,
+    "description": "Mẫu Pro+ có camera chính 200 MP và màn hình 1,5K hỗ trợ Dolby Vision.",
+    "source": "https://www.mi.com/vn/product/redmi-note-15-pro-plus-5g/specs",
+    "photos": [
+      "https://i02.appmifile.com/613_item_vn/30/12/2025/5395106c39949ca1280eb52aba702342.png?w=720&f=webp"
+    ],
+    "specs": { "Chip": "Snapdragon 7s Gen 4", "Ram": "12GB", "Rom": "256GB", "ManHinh": "6,83 inch AMOLED 120 Hz", "Camera": "200MP + 8MP", "Pin": "6.500 mAh", "ThongSoKhac": "Kháng nước: IP69K, HDR: Dolby Vision" }
+  },
+  {
+    "key": "redmi-15c",
+    "name": "REDMI 15C",
+    "category": "dien-thoai",
+    "brand": "Xiaomi",
+    "price": 3390000,
+    "stock": 52,
+    "description": "Điện thoại màn hình lớn có khe microSD riêng và sạc nhanh 33 W.",
+    "source": "https://www.mi.com/vn/product/redmi-15c/specs",
+    "photos": [
+      "https://i02.appmifile.com/99_operator_sg/17/10/2025/ea84f27130c8c57cc02a33d2a0db8642.png?w=720&f=webp",
+      "https://i02.appmifile.com/mi-com-product/fly-birds/redmi-15c/pc/b0b167d0920d68b9fd2c7cbc94e2d431.png?w=720&f=webp"
+    ],
+    "specs": { "Chip": "MediaTek Helio G81-Ultra", "Ram": "4GB", "Rom": "128GB", "ManHinh": "6,9 inch HD+ 120 Hz", "Camera": "50MP", "Pin": "6.000 mAh", "ThongSoKhac": "Sạc: 33 W, Thẻ nhớ: microSD" }
+  },
+  {
+    "key": "xiaomi-15t",
+    "name": "Xiaomi 15T",
+    "category": "dien-thoai",
+    "brand": "Xiaomi",
+    "price": 13990000,
+    "stock": 21,
+    "description": "Cụm camera Leica và pin 5.500 mAh trong thân máy 194 g.",
+    "source": "https://www.mi.com/vn/product/xiaomi-15t/specs",
+    "photos": [
+      "https://i02.appmifile.com/387_item_vn/19/09/2025/0ff8d65a2f89d41d74d330dc4e73e218.png?w=720&f=webp"
+    ],
+    "specs": { "Chip": "MediaTek Dimensity 8400-Ultra", "Ram": "12GB", "Rom": "256GB", "ManHinh": "6,83 inch 1,5K 120 Hz", "Camera": "50MP Leica", "Pin": "5.500 mAh", "ThongSoKhac": "Sạc: 67 W, Kháng nước: IP68" },
+    "sale": 12490000,
+    "variants": [
+      {"ram":"12GB","storage":"256GB","extra":0},
+      {"ram":"12GB","storage":"512GB","extra":1200000}
+    ]
+  },
+  {
+    "key": "xiaomi-15t-pro",
+    "name": "Xiaomi 15T Pro",
+    "category": "dien-thoai",
+    "brand": "Xiaomi",
+    "price": 17990000,
+    "stock": 13,
+    "description": "Phiên bản Pro có camera tele tương đương 115 mm và sạc không dây 50 W.",
+    "source": "https://www.mi.com/vn/product/xiaomi-15t-pro/specs",
+    "photos": [
+      "https://i02.appmifile.com/22_item_vn/15/09/2025/b43dfb4d7e7aa524b31bb93e83a8b4be.png?w=720&f=webp"
+    ],
+    "specs": { "Chip": "MediaTek Dimensity 9400+", "Ram": "12GB", "Rom": "256GB", "ManHinh": "6,83 inch 1,5K 144 Hz", "Camera": "50MP Leica", "Pin": "5.500 mAh", "ThongSoKhac": "Sạc không dây: 50 W, Kháng nước: IP68" }
+  },
+  {
+    "key": "xiaomi-17-ultra",
+    "name": "Xiaomi 17 Ultra",
+    "category": "dien-thoai",
+    "brand": "Xiaomi",
+    "price": 34990000,
+    "stock": 7,
+    "description": "Camera chính dùng cảm biến 1 inch và camera tele cho dải tiêu cự 75–100 mm.",
+    "source": "https://www.mi.com/vn/product/xiaomi-17-ultra/specs",
+    "photos": [
+      "https://i02.appmifile.com/670_item_vn/26/02/2026/1edd6095012c7d15f839f24b7a37254e.png?w=720&f=webp"
+    ],
+    "specs": { "Chip": "Snapdragon 8 Elite Gen 5", "Ram": "16GB", "Rom": "512GB", "ManHinh": "6,9 inch OLED 120 Hz", "Camera": "50MP chính + 200MP tele", "Pin": "6.000 mAh", "ThongSoKhac": "Sạc không dây: 50 W, Kháng nước: IP68" },
+    "variants": [
+      {"ram":"16GB","storage":"512GB","extra":0},
+      {"ram":"16GB","storage":"1TB","extra":4200000}
+    ]
+  },
+  {
+    "key": "poco-x8-pro",
+    "name": "POCO X8 Pro",
+    "category": "dien-thoai",
+    "brand": "Xiaomi",
+    "price": 9590000,
+    "stock": 28,
+    "description": "Máy dùng bộ nhớ UFS 4.1, màn hình AMOLED 120 Hz và cảm biến chính Sony IMX882.",
+    "source": "https://www.mi.com/vn/product/poco-x8-pro/specs",
+    "photos": [
+      "https://i02.appmifile.com/42_item_vn/13/03/2026/7db3d28057d042ec250944f119d321bf.png?w=720&f=webp"
+    ],
+    "specs": { "Chip": "MediaTek Dimensity 8500-Ultra", "Ram": "8GB", "Rom": "256GB", "ManHinh": "6,59 inch AMOLED 120 Hz", "Camera": "50MP", "Pin": "6.500 mAh", "ThongSoKhac": "Lưu trữ: UFS 4.1, HDR: HDR10+" },
+    "sale": 8890000,
+    "variants": [
+      {"ram":"8GB","storage":"256GB","extra":0},
+      {"ram":"8GB","storage":"512GB","extra":850000},
+      {"ram":"12GB","storage":"512GB","extra":1550000}
+    ]
+  },
+  {
+    "key": "poco-f8-pro",
+    "name": "POCO F8 Pro",
+    "category": "dien-thoai",
+    "brand": "Xiaomi",
+    "price": 14490000,
+    "stock": 12,
+    "description": "Dòng F có Snapdragon 8 Elite, màn hình 120 Hz và sạc USB-C.",
+    "source": "https://www.mi.com/vn/product/poco-f8-pro/specs",
+    "photos": [
+      "https://i02.appmifile.com/407_item_vn/19/11/2025/88c4ece70c9ac14a569123e8c49796b1.png?w=720&f=webp"
+    ],
+    "specs": { "Chip": "Snapdragon 8 Elite", "Ram": "12GB", "Rom": "256GB", "ManHinh": "6,59 inch AMOLED 120 Hz", "Camera": "50MP", "Pin": "6.210 mAh", "ThongSoKhac": "Lưu trữ: UFS 4.1, Kháng nước: IP68" }
+  },
+  {
+    "key": "poco-m8-pro-5g",
+    "name": "POCO M8 Pro 5G",
+    "category": "dien-thoai",
+    "brand": "Xiaomi",
+    "price": 9490000,
+    "stock": 19,
+    "description": "Điện thoại 5G có màn hình 1,5K, kính Victus 2 và camera góc siêu rộng.",
+    "source": "https://www.mi.com/vn/product/poco-m8-pro-5g/specs",
+    "photos": [
+      "https://i02.appmifile.com/590_operator_sg/21/12/2025/e6bb60a4d9e37ea759177980013139c0.png?w=720&f=webp"
+    ],
+    "specs": { "Chip": "Snapdragon 7s Gen 4", "Ram": "8GB", "Rom": "256GB", "ManHinh": "6,83 inch AMOLED 120 Hz", "Camera": "50MP + 8MP", "Pin": "6.500 mAh", "ThongSoKhac": "Kháng nước: IP69K, HDR: Dolby Vision" }
+  },
+  {
+    "key": "xiaomi-watch-s4",
+    "name": "Xiaomi Watch S4",
+    "category": "dong-ho",
+    "brand": "Xiaomi",
+    "price": 3990000,
+    "stock": 19,
+    "description": "Đồng hồ viền tròn có màn hình AMOLED và hỗ trợ cuộc gọi Bluetooth.",
+    "source": "https://www.mi.com/vn/product/xiaomi-watch-s4/specs",
+    "photos": [
+      "https://i02.appmifile.com/mi-com-product/fly-birds/xiaomi-watch-s4/pc/83b9bf1fc1dd85c8511cdf069f16577a.jpg?w=720&f=webp",
+      "https://i02.appmifile.com/mi-com-product/fly-birds/xiaomi-watch-s4/pc/8d5e52e06921d3d96fe06166c5154ec5.png?w=720&f=webp"
+    ],
+    "specs": { "ManHinh": "1,43 inch AMOLED 60 Hz", "Pin": "Tới 15 ngày", "ThongSoKhac": "Kháng nước: 5 ATM, Kết nối: Bluetooth 5.3" },
+    "sale": 3590000
+  },
+  {
+    "key": "redmi-watch-5",
+    "name": "REDMI Watch 5",
+    "category": "dong-ho",
+    "brand": "Xiaomi",
+    "price": 2990000,
+    "stock": 21,
+    "description": "Mặt đồng hồ AMOLED 2,07 inch dễ đọc thông báo và số liệu tập luyện.",
+    "source": "https://www.mi.com/vn/product/redmi-watch-5/specs",
+    "photos": [
+      "https://i02.appmifile.com/mi-com-product/fly-birds/redmi-watch-5/PC/450cfeb9e692369bf73a69a15d8a277b.png?w=720&f=webp"
+    ],
+    "specs": { "ManHinh": "2,07 inch AMOLED 60 Hz", "Pin": "Tới 24 ngày", "ThongSoKhac": "Kháng nước: 5 ATM, Kết nối: Bluetooth 5.3" }
+  },
+  {
+    "key": "redmi-watch-5-lite",
+    "name": "REDMI Watch 5 Lite",
+    "category": "dong-ho",
+    "brand": "Xiaomi",
+    "price": 1690000,
+    "stock": 35,
+    "description": "Đồng hồ cơ bản có màn hình AMOLED và theo dõi nhịp tim.",
+    "source": "https://www.mi.com/vn/product/redmi-watch-5-lite/specs",
+    "photos": [
+      "https://i02.appmifile.com/991_item_vn/21/04/2025/8c4d77316b431593c7e55526360e419c.png?w=720&f=webp"
+    ],
+    "specs": { "ManHinh": "1,96 inch AMOLED", "Pin": "Tới 18 ngày", "ThongSoKhac": "Kết nối: Bluetooth 5.3, Cảm biến: Nhịp tim và SpO₂" },
+    "sale": 1390000
+  },
+  {
+    "key": "redmi-watch-5-active",
+    "name": "REDMI Watch 5 Active",
+    "category": "dong-ho",
+    "brand": "Xiaomi",
+    "price": 1090000,
+    "stock": 42,
+    "description": "Phiên bản Active có mặt LCD 2 inch và thời lượng pin công bố tới 18 ngày.",
+    "source": "https://www.mi.com/vn/product/redmi-watch-5-active/specs",
+    "photos": [
+      "https://i02.appmifile.com/138_item_vn/21/04/2025/8e63d563a7225eeb7fd9b7dde62a224d.png?w=720&f=webp"
+    ],
+    "specs": { "ManHinh": "2 inch LCD", "Pin": "Tới 18 ngày", "ThongSoKhac": "Kháng nước: 5 ATM, Kết nối: Bluetooth 5.3" }
+  },
+  {
+    "key": "xiaomi-smart-band-10",
+    "name": "Xiaomi Smart Band 10",
+    "category": "dong-ho",
+    "brand": "Xiaomi",
+    "price": 1190000,
+    "stock": 37,
+    "description": "Vòng đeo gọn nhẹ với màn hình AMOLED và cảm biến nhịp tim quang học.",
+    "source": "https://www.mi.com/vn/product/xiaomi-smart-band-10/specs",
+    "photos": [
+      "https://i02.appmifile.com/616_operator_sg/27/08/2025/29fc7b828862fa8778d35dd68d0d14b4.png?w=720&f=webp"
+    ],
+    "specs": { "ManHinh": "1,72 inch AMOLED", "Pin": "233 mAh", "ThongSoKhac": "Kháng nước: 5 ATM, Kết nối: Bluetooth 5.4" }
+  },
+  {
+    "key": "xiaomi-smart-band-9-pro",
+    "name": "Xiaomi Smart Band 9 Pro",
+    "category": "dong-ho",
+    "brand": "Xiaomi",
+    "price": 1890000,
+    "stock": 29,
+    "description": "Vòng đeo AMOLED có GNSS để ghi lại tuyến đường khi tập ngoài trời.",
+    "source": "https://www.mi.com/vn/product/xiaomi-smart-band-9-pro/specs",
+    "photos": [
+      "https://i02.appmifile.com/584_item_vn/21/04/2025/5e6992d1451b0ba6c8f83fcd3c165969.png?w=720&f=webp"
+    ],
+    "specs": { "ManHinh": "1,74 inch AMOLED", "Pin": "350 mAh", "ThongSoKhac": "Định vị: GNSS, Kháng nước: 5 ATM, Kết nối: Bluetooth 5.4" },
+    "sale": 1590000
+  },
+  {
+    "key": "xiaomi-watch-5",
+    "name": "Xiaomi Watch 5",
+    "category": "dong-ho",
+    "brand": "Xiaomi",
+    "price": 7390000,
+    "stock": 12,
+    "description": "Đồng hồ mặt tròn AMOLED 480 × 480 có Wi-Fi và sạc từ tính.",
+    "source": "https://www.mi.com/vn/product/xiaomi-watch-5/specs",
+    "photos": [
+      "https://i02.appmifile.com/186_item_vn/26/02/2026/c67a73499d150a5d028d1fb50244e572.png?w=720&f=webp"
+    ],
+    "specs": { "Chip": "Snapdragon W5 Gen 1", "Ram": "2GB", "Rom": "32GB", "ManHinh": "1,54 inch AMOLED", "Pin": "Tới 6 ngày ở chế độ thông minh", "ThongSoKhac": "Kháng nước: 5 ATM, Kết nối: Bluetooth 5.4" }
+  },
+  {
+    "key": "g304-lightspeed-wireless-gaming-mouse",
+    "name": "Chuột Logitech G304 LIGHTSPEED",
+    "category": "gaming",
+    "brand": "Logitech",
+    "price": 990000,
+    "stock": 37,
+    "description": "Chuột chơi game không dây có cảm biến HERO và đầu thu LIGHTSPEED.",
+    "source": "https://www.logitechg.com/vi-vn/shop/p/g304-lightspeed-wireless-gaming-mouse",
+    "photos": [
+      "https://resource.logitechg.com/c_fill,w_720,q_auto,f_auto,dpr_1.0/d_transparent.gif/content/dam/gaming/en/products/g305/2025-update/g305-lightspeed-mouse-top-angle-black-gallery-1.png",
+      "https://resource.logitechg.com/c_fill,w_720,q_auto,f_auto,dpr_1.0/d_transparent.gif/content/dam/gaming/en/products/g305/2025-update/g305-lightspeed-mouse-profile-left-angle-black-gallery-4.png"
+    ],
+    "specs": { "Pin": "Tới 250 giờ", "ThongSoKhac": "Cảm biến: HERO, DPI: 200–12.000, Kết nối: LIGHTSPEED" },
+    "sale": 790000
+  },
+  {
+    "key": "g309-lightspeed-gaming-mouse",
+    "name": "Chuột Logitech G309 LIGHTSPEED",
+    "category": "gaming",
+    "brand": "Logitech",
+    "price": 1690000,
+    "stock": 19,
+    "description": "Chuột dùng pin AA, hỗ trợ kết nối Bluetooth hoặc đầu thu không dây.",
+    "source": "https://www.logitechg.com/vi-vn/shop/p/g309-lightspeed-gaming-mouse",
+    "photos": [
+      "https://resource.logitechg.com/c_fill,w_720,q_auto,f_auto,dpr_1.0/d_transparent.gif/content/dam/gaming/en/products/G309-Lightspeed-Gaming-Mouse/gallery/g309-lightspeed-wireless-mouse-white-gallery-1.png",
+      "https://resource.logitechg.com/c_fill,w_720,q_auto,f_auto,dpr_1.0/d_transparent.gif/content/dam/gaming/en/products/G309-Lightspeed-Gaming-Mouse/gallery/g309-lightspeed-wireless-mouse-white-gallery-3.png"
+    ],
+    "specs": { "Pin": "Hơn 300 giờ với LIGHTSPEED", "ThongSoKhac": "Cảm biến: HERO 25K, Kết nối: LIGHTSPEED và Bluetooth" }
+  },
+  {
+    "key": "g102-lightsync-rgb-gaming-mouse",
+    "name": "Chuột Logitech G102 LIGHTSYNC",
+    "category": "gaming",
+    "brand": "Logitech",
+    "price": 590000,
+    "stock": 45,
+    "description": "Chuột có dây với sáu nút có thể lập trình và đèn RGB.",
+    "source": "https://www.logitechg.com/vi-vn/shop/p/g102-lightsync-rgb-gaming-mouse",
+    "photos": [
+      "https://resource.logitechg.com/c_fill,w_720,q_auto,f_auto,dpr_1.0/d_transparent.gif/content/dam/gaming/en/products/refreshed-g203/2025-update/g203-mouse-top-angle-black-gallery-1.png"
+    ],
+    "specs": { "ThongSoKhac": "DPI: 200–8.000, Kết nối: USB có dây, Nút lập trình: 6" },
+    "sale": 490000
+  },
+  {
+    "key": "g705-wireless-gaming-mouse",
+    "name": "Chuột Logitech G705 Wireless",
+    "category": "gaming",
+    "brand": "Logitech",
+    "price": 2190000,
+    "stock": 11,
+    "description": "Chuột không dây nhỏ gọn, có sáu nút và ba vùng đèn RGB.",
+    "source": "https://www.logitechg.com/vi-vn/shop/p/g705-wireless-gaming-mouse",
+    "photos": [
+      "https://resource.logitechg.com/c_fill,w_720,q_auto,f_auto,dpr_1.0/d_transparent.gif/content/dam/gaming/en/products/mouse/g705-wireless-mouse/gallery/g705-gallery-3.png"
+    ],
+    "specs": { "Pin": "Tới 40 giờ khi bật RGB", "ThongSoKhac": "DPI: 100–8.200, Kết nối: LIGHTSPEED và Bluetooth, Trọng lượng: 85 g" }
+  },
+  {
+    "key": "g413-mechanical-gaming-keyboard",
+    "name": "Bàn phím cơ Logitech G413",
+    "category": "gaming",
+    "brand": "Logitech",
+    "price": 1490000,
+    "stock": 18,
+    "description": "Bàn phím cơ có đèn nền và cổng USB tích hợp.",
+    "source": "https://www.logitechg.com/vi-vn/shop/p/g413-mechanical-gaming-keyboard",
+    "photos": [
+      "https://resource.logitechg.com/c_fill,w_720,q_auto,f_auto,dpr_1.0/d_transparent.gif/content/dam/gaming/en/non-braid/g413-firebird/g413-gallery-3-nb.png"
+    ],
+    "specs": { "ThongSoKhac": "Công tắc: Romer-G, Kết nối: USB có dây, Bề mặt: Hợp kim nhôm" }
+  },
+  {
+    "key": "g213-rgb-gaming-keyboard",
+    "name": "Bàn phím Logitech G213 Prodigy",
+    "category": "gaming",
+    "brand": "Logitech",
+    "price": 1090000,
+    "stock": 26,
+    "description": "Bàn phím full-size có chiếu sáng RGB chia vùng và cụm phím đa phương tiện.",
+    "source": "https://www.logitechg.com/vi-vn/shop/p/g213-rgb-gaming-keyboard",
+    "photos": [
+      "https://resource.logitechg.com/c_fill,w_720,q_auto,f_auto,dpr_1.0/d_transparent.gif/content/dam/gaming/en/non-braid/g213-finch/g213-gallery-1-nb.png"
+    ],
+    "specs": { "ThongSoKhac": "Đèn: RGB 5 vùng, Kết nối: USB 2.0" },
+    "sale": 890000
+  },
+  {
+    "key": "g923-trueforce-sim-racing-wheel",
+    "name": "Vô lăng Logitech G923 TRUEFORCE",
+    "category": "gaming",
+    "brand": "Logitech",
+    "price": 8390000,
+    "stock": 6,
+    "description": "Bộ vô lăng và ba bàn đạp cho game đua xe mô phỏng trên PlayStation và PC.",
+    "source": "https://www.logitechg.com/vi-vn/shop/p/g923-trueforce-sim-racing-wheel",
+    "photos": [
+      "https://resource.logitechg.com/c_fill,w_720,q_auto,f_auto,dpr_1.0/d_transparent.gif/content/dam/gaming/en/products/g923-and-trueforce/g923-gallery/g923-ps4-gallery-1-new-image.png",
+      "https://resource.logitechg.com/c_fill,w_720,q_auto,f_auto,dpr_1.0/d_transparent.gif/content/dam/gaming/en/products/g923-and-trueforce/g923-gallery/g923-ps4-badge-gallery-new-1.png"
+    ],
+    "specs": { "ThongSoKhac": "Phản hồi lực: TRUEFORCE, Bàn đạp: Ga/phanh/côn, Bản tương thích: PlayStation và PC" }
+  },
+  {
+    "key": "g915-x-tkl-wireless",
+    "name": "Bàn phím Logitech G915 X LIGHTSPEED TKL",
+    "category": "gaming",
+    "brand": "Logitech",
+    "price": 4990000,
+    "stock": 10,
+    "description": "Bàn phím nhỏ gọn không có cụm phím số, dùng công tắc cơ dạng thấp.",
+    "source": "https://www.logitechg.com/vi-vn/shop/p/g915-x-tkl-wireless",
+    "photos": [
+      "https://resource.logitechg.com/c_fill,w_720,q_auto,f_auto,dpr_1.0/d_transparent.gif/content/dam/gaming/en/products/g915-x-lightspeed-tkl/gallery/g915-x-tkl-wireless-keyboard-gallery-1-us.png",
+      "https://resource.logitechg.com/c_fill,w_720,q_auto,f_auto,dpr_1.0/d_transparent.gif/content/dam/gaming/en/products/g915-x-lightspeed-tkl/gallery/2025/g915-x-tkl-wireless-keyboard-black-typing-angle-gallery-2-us.png"
+    ],
+    "specs": { "ThongSoKhac": "Bố cục: TKL, Công tắc: Low-profile, Kết nối: LIGHTSPEED/Bluetooth/USB" }
+  },
+  {
+    "key": "asus-zenbook-14-oled-um3406",
+    "name": "ASUS Zenbook 14 OLED (UM3406)",
+    "category": "laptop",
+    "brand": "ASUS",
+    "price": 34490000,
+    "stock": 11,
+    "description": "Mẫu Zenbook 14 dùng nền tảng AMD Ryzen AI và màn hình OLED tỉ lệ 16:10.",
+    "source": "https://www.asus.com/vn/laptops/for-home/zenbook/asus-zenbook-14-oled-um3406/techspec/",
+    "photos": [
+      "https://dlcdnwebimgs.asus.com/gain/26b2a6c1-fa0f-4de9-87e7-3cbde6b4fd77/w800/fwebp",
+      "https://dlcdnwebimgs.asus.com/gain/1f86f60b-8048-4e95-bf22-2853d1ffc744/w800/fwebp"
+    ],
+    "specs": { "Chip": "AMD Ryzen AI 7 445", "Ram": "16GB", "Rom": "512GB SSD", "Pin": "75 Wh", "ManHinh": "14 inch OLED WUXGA 60 Hz", "CardDoHoa": "AMD Radeon" }
+  },
+  {
+    "key": "asus-vivobook-s16-s3607",
+    "name": "ASUS Vivobook S16 (S3607)",
+    "category": "laptop",
+    "brand": "ASUS",
+    "price": 26190000,
+    "stock": 18,
+    "description": "Không gian hiển thị 16 inch tỉ lệ 16:10 cho tài liệu và nhiều cửa sổ ứng dụng.",
+    "source": "https://www.asus.com/vn/laptops/for-home/vivobook/asus-vivobook-s16-s3607/techspec/",
+    "photos": [
+      "https://dlcdnwebimgs.asus.com/gain/520eaec0-3e4d-4e59-9b48-cb077e7dd702/w800/fwebp"
+    ],
+    "specs": { "Chip": "Intel Core 5 210H", "Ram": "16GB", "Rom": "512GB SSD", "Pin": "70 Wh", "ManHinh": "16 inch IPS WUXGA 144 Hz", "CardDoHoa": "Intel Graphics" }
+  },
+  {
+    "key": "asus-zenbook-a14-ux3407",
+    "name": "ASUS Zenbook A14 (UX3407)",
+    "category": "laptop",
+    "brand": "ASUS",
+    "price": 34990000,
+    "stock": 6,
+    "description": "Zenbook A14 dùng nền tảng Snapdragon và vỏ Ceraluminum để giảm trọng lượng khi mang theo.",
+    "source": "https://www.asus.com/vn/laptops/for-home/zenbook/asus-zenbook-a14-ux3407/techspec/",
+    "photos": [
+      "https://dlcdnwebimgs.asus.com/gain/14c6be57-e7d1-462c-a109-4f93c353d93c/w800/fwebp",
+      "https://dlcdnwebimgs.asus.com/gain/d8fba7d6-5fe3-4e21-8509-463018dd8e81/w800/fwebp"
+    ],
+    "specs": { "Chip": "Snapdragon X", "Ram": "16GB", "Rom": "512GB SSD", "Pin": "70 Wh", "ManHinh": "14 inch OLED WUXGA", "CardDoHoa": "Qualcomm Adreno" }
+  },
+  {
+    "key": "asus-zenbook-s-16-um5606",
+    "name": "ASUS Zenbook S 16 (UM5606)",
+    "category": "laptop",
+    "brand": "ASUS",
+    "price": 44990000,
+    "stock": 5,
+    "description": "Màn hình OLED 3K 120 Hz phục vụ công việc cần diện tích hiển thị rộng.",
+    "source": "https://www.asus.com/vn/laptops/for-home/zenbook/asus-zenbook-s-16-um5606/techspec/",
+    "photos": [
+      "https://dlcdnwebimgs.asus.com/gain/ffb8dfaa-fbf2-4f74-aad1-24af2b901c4d/w800/fwebp"
+    ],
+    "specs": { "Chip": "AMD Ryzen AI 7 350", "Ram": "24GB", "Rom": "1TB SSD", "Pin": "78 Wh", "ManHinh": "16 inch OLED 3K 120 Hz", "CardDoHoa": "AMD Radeon" }
+  },
+  {
+    "key": "asus-vivobook-s14-m3407",
+    "name": "ASUS Vivobook S14 (M3407)",
+    "category": "laptop",
+    "brand": "ASUS",
+    "price": 24490000,
+    "stock": 17,
+    "description": "Laptop 14 inch cho học tập và làm việc, với SSD NVMe và màn hình OLED.",
+    "source": "https://www.asus.com/vn/laptops/for-home/vivobook/asus-vivobook-s14-m3407/techspec/",
+    "photos": [
+      "https://dlcdnwebimgs.asus.com/gain/4a6cc0e0-78be-4adf-891f-ca61ba29c312/w800/fwebp"
+    ],
+    "specs": { "Chip": "AMD Ryzen 7 260", "Ram": "16GB", "Rom": "512GB SSD", "Pin": "70 Wh", "ManHinh": "14 inch OLED WUXGA 60 Hz", "CardDoHoa": "AMD Radeon" },
+    "sale": 22990000
+  },
+  {
+    "key": "asus-vivobook-15-x1504",
+    "name": "ASUS Vivobook 15 (X1504)",
+    "category": "laptop",
+    "brand": "ASUS",
+    "price": 20490000,
+    "stock": 24,
+    "description": "Mẫu 15,6 inch màn hình chống chói, có SSD 512 GB và bàn phím số.",
+    "source": "https://www.asus.com/vn/laptops/for-home/vivobook/asus-vivobook-15-x1504/techspec/",
+    "photos": [
+      "https://dlcdnwebimgs.asus.com/gain/8eab0384-e8de-469a-b948-a28660db588c/w800/fwebp"
+    ],
+    "specs": { "Chip": "Intel Core 5 120U", "Ram": "8GB", "Rom": "512GB SSD", "Pin": "42 Wh", "ManHinh": "15,6 inch IPS Full HD 60 Hz", "CardDoHoa": "Intel Graphics" },
+    "sale": 18490000
+  },
+  {
+    "key": "asus-vivobook-16x-oled-k3605",
+    "name": "ASUS Vivobook 16X OLED (K3605)",
+    "category": "laptop",
+    "brand": "ASUS",
+    "price": 23990000,
+    "stock": 7,
+    "description": "Mẫu Vivobook 16X kết hợp màn hình OLED 120 Hz với GPU rời cho công việc sáng tạo.",
+    "source": "https://www.asus.com/vn/laptops/for-home/vivobook/asus-vivobook-16x-oled-k3605/techspec/",
+    "photos": [
+      "https://dlcdnwebimgs.asus.com/gain/7b277343-d3e8-44a8-a7c6-daaa6439d763/w800/fwebp"
+    ],
+    "specs": { "Chip": "Intel Core i5-13420H", "Ram": "16GB", "Rom": "512GB SSD", "Pin": "50 Wh", "ManHinh": "16 inch OLED 3,2K 120 Hz", "CardDoHoa": "NVIDIA GeForce RTX 3050 4GB" }
+  },
+  {
+    "key": "990-evo-plus-1tb-nvme-pcie-gen-4-mz-v9s1t0bw",
+    "name": "SSD Samsung 990 EVO Plus 1TB",
+    "category": "linh-kien-pc",
+    "brand": "Samsung",
+    "price": 2990000,
+    "stock": 20,
+    "description": "Ổ NVMe 1 TB cho máy có khe M.2, dùng NAND TLC và bộ nhớ đệm HMB.",
+    "source": "https://www.samsung.com/vn/memory-storage/nvme-ssd/990-evo-plus-1tb-nvme-pcie-gen-4-mz-v9s1t0bw/",
+    "photos": [
+      "https://images.samsung.com/is/image/samsung/p6pim/vn/mz-v9s1t0bw/gallery/vn-990-evo-plus-nvme-m2-ssd-mz-v9s1t0bw-544153554?wid=720&hei=720&fmt=png-alpha"
+    ],
+    "specs": { "Rom": "1 TB", "ThongSoKhac": "Giao tiếp: PCIe 4.0 x4 / PCIe 5.0 x2, Đọc tuần tự: 7.150 MB/s, Ghi tuần tự: 6.300 MB/s, Chuẩn: M.2 2280" },
+    "sale": 2690000
+  },
+  {
+    "key": "990-evo-1tb-mz-v9e1t0bw",
+    "name": "SSD Samsung 990 EVO 1TB",
+    "category": "linh-kien-pc",
+    "brand": "Samsung",
+    "price": 2590000,
+    "stock": 19,
+    "description": "Ổ NVMe 1 TB hỗ trợ PCIe 4.0 x4 hoặc PCIe 5.0 x2 tùy khe cắm.",
+    "source": "https://www.samsung.com/vn/memory-storage/nvme-ssd/990-evo-1tb-mz-v9e1t0bw/",
+    "photos": [
+      "https://images.samsung.com/is/image/samsung/p6pim/vn/mz-v9e1t0bw/gallery/vn-990-evo-nvme-m2-ssd-mz-v9e1t0bw-539548996?wid=720&hei=720&fmt=png-alpha"
+    ],
+    "specs": { "Rom": "1 TB", "ThongSoKhac": "Giao tiếp: PCIe 4.0 x4 / PCIe 5.0 x2, Đọc tuần tự: 5.000 MB/s, Ghi tuần tự: 4.200 MB/s, Chuẩn: M.2 2280" }
+  },
+  {
+    "key": "9100-pro-1tb-nvme-pcie-gen-5-mz-vap1t0bw",
+    "name": "SSD Samsung 9100 PRO 1TB",
+    "category": "linh-kien-pc",
+    "brand": "Samsung",
+    "price": 5266000,
+    "stock": 10,
+    "description": "Ổ SSD M.2 hiệu năng cao, phát huy tốc độ tối đa trên khe PCIe 5.0 phù hợp.",
+    "source": "https://www.samsung.com/vn/memory-storage/nvme-ssd/9100-pro-1tb-nvme-pcie-gen-5-mz-vap1t0bw/",
+    "photos": [
+      "https://images.samsung.com/is/image/samsung/p6pim/vn/mz-vap1t0bw/gallery/vn-9100-pro-nvme-m2-ssd-mz-vap1t0bw-545216288?wid=720&hei=720&fmt=png-alpha"
+    ],
+    "specs": { "Rom": "1 TB", "ThongSoKhac": "Giao tiếp: PCIe 5.0 x4, Đọc tuần tự: 14.700 MB/s, Ghi tuần tự: 13.300 MB/s, Chuẩn: M.2 2280" }
+  },
+  {
+    "key": "870-evo-1tb-sata-3-2-5-ssd-mz-77e1t0bw",
+    "name": "SSD Samsung 870 EVO SATA 1TB",
+    "category": "linh-kien-pc",
+    "brand": "Samsung",
+    "price": 3016000,
+    "stock": 24,
+    "description": "Ổ SATA 2,5 inch phù hợp nâng cấp máy còn dùng ổ cứng SATA.",
+    "source": "https://www.samsung.com/vn/memory-storage/sata-ssd/870-evo-1tb-sata-3-2-5-ssd-mz-77e1t0bw/",
+    "photos": [
+      "https://images.samsung.com/is/image/samsung/p6pim/vn/mz-77e1t0bw/gallery/vn-870-evo-sata-3-2-5-ssd-mz-77e1t0bw-539160533?wid=720&hei=720&fmt=png-alpha"
+    ],
+    "specs": { "Rom": "1 TB", "ThongSoKhac": "Giao tiếp: SATA III, Đọc tuần tự: 560 MB/s, Ghi tuần tự: 530 MB/s, Chuẩn: 2,5 inch" }
+  },
+  {
+    "key": "870-qvo-1tb-sata-3-2-5-ssd-mz-77q1t0bw",
+    "name": "SSD Samsung 870 QVO SATA 1TB",
+    "category": "linh-kien-pc",
+    "brand": "Samsung",
+    "price": 2719000,
+    "stock": 14,
+    "description": "Ổ SSD SATA dùng NAND QLC, lắp vào khay 2,5 inch.",
+    "source": "https://www.samsung.com/vn/memory-storage/sata-ssd/870-qvo-1tb-sata-3-2-5-ssd-mz-77q1t0bw/",
+    "photos": [
+      "https://images.samsung.com/is/image/samsung/p6pim/vn/mz-77q1t0bw/gallery/vn-870-qvo-sata-3-2-5-ssd-mz-77q1t0bw-539165670?wid=720&hei=720&fmt=png-alpha"
+    ],
+    "specs": { "Rom": "1 TB", "ThongSoKhac": "Giao tiếp: SATA III, Đọc tuần tự: 560 MB/s, Ghi tuần tự: 530 MB/s, Chuẩn: 2,5 inch" }
+  },
+  {
+    "key": "portable-ssd-t9-4tb-black-mu-pg4t0b-ww",
+    "name": "SSD di động Samsung T9 4TB",
+    "category": "phu-kien",
+    "brand": "Samsung",
+    "price": 10490000,
+    "stock": 7,
+    "description": "Ổ di động USB-C dành cho sao lưu và di chuyển tệp dung lượng lớn.",
+    "source": "https://www.samsung.com/vn/memory-storage/portable-ssd/portable-ssd-t9-4tb-black-mu-pg4t0b-ww/",
+    "photos": [
+      "https://images.samsung.com/is/image/samsung/p6pim/vn/mu-pg4t0b-ww/gallery/vn-portable-ssd-t9-mu-pg4t0b-ww-539527719?wid=720&hei=720&fmt=png-alpha",
+      "https://images.samsung.com/is/image/samsung/p6pim/vn/mu-pg4t0b-ww/gallery/vn-portable-ssd-t9-mu-pg4t0b-ww-539527696?wid=720&hei=720&fmt=png-alpha"
+    ],
+    "specs": { "Rom": "4 TB", "ThongSoKhac": "Giao tiếp: USB 3.2 Gen 2x2, Đọc tuần tự: 2.000 MB/s, Ghi tuần tự: 2.000 MB/s" }
+  },
+  {
+    "key": "xiaomi-focus-pen",
+    "name": "Bút Xiaomi Focus Pen",
+    "category": "phu-kien",
+    "brand": "Xiaomi",
+    "price": 1590000,
+    "stock": 21,
+    "description": "Bút dùng để viết tay và vẽ trên các mẫu Xiaomi Pad tương thích.",
+    "source": "https://www.mi.com/vn/product/xiaomi-focus-pen/specs",
+    "photos": [
+      "https://i02.appmifile.com/935_operator_sg/14/03/2024/47b6152e3695ca74c7bddb5d1e99235a.jpg?w=720&f=webp"
+    ],
+    "specs": { "ThongSoKhac": "Lực nhấn: 8.192 mức, Tần số lấy mẫu: 240 Hz, Tương thích: Xiaomi Pad 7 và Pad 7 Pro" }
+  },
+  {
+    "key": "redmi-pad-2-pro-keyboard",
+    "name": "Bàn phím REDMI Pad 2 Pro",
+    "category": "phu-kien",
+    "brand": "Xiaomi",
+    "price": 1690000,
+    "stock": 14,
+    "description": "Bàn phím Bluetooth kiêm giá đỡ máy tính bảng REDMI Pad 2 Pro.",
+    "source": "https://www.mi.com/vn/product/redmi-pad-2-pro-keyboard/specs",
+    "photos": [
+      "https://i02.appmifile.com/29_operator_sg/03/09/2025/546bc8c52b0acc1817e29c0cca852fd6.png?w=720&f=webp"
+    ],
+    "specs": { "ThongSoKhac": "Kết nối: Bluetooth 5.2, Hành trình phím: 1,3 mm, Tương thích: REDMI Pad 2 Pro" }
+  },
+  {
+    "key": "xiaomi-33w-magnetic-power-bank-10000-integrated-cable",
+    "name": "Pin dự phòng từ tính Xiaomi 10.000 mAh 33 W",
+    "category": "phu-kien",
+    "brand": "Xiaomi",
+    "price": 1090000,
+    "stock": 32,
+    "description": "Sạc dự phòng từ tính có cáp USB-C tích hợp dùng khi cần công suất cao hơn.",
+    "source": "https://www.mi.com/vn/product/xiaomi-33w-magnetic-power-bank-10000-integrated-cable/specs",
+    "photos": [
+      "https://i02.appmifile.com/789_operator_sg/24/10/2025/d76af0101dd425f9d64d5295898d7697.jpg?w=720&f=webp"
+    ],
+    "specs": { "Pin": "10.000 mAh", "ThongSoKhac": "Sạc có dây: 33 W, Sạc không dây: 7,5 W, Cáp: USB-C tích hợp" }
+  },
+  {
+    "key": "xiaomi-67w-car-charger-usb-a-type-c",
+    "name": "Sạc ô tô Xiaomi 67 W USB-A + USB-C",
+    "category": "phu-kien",
+    "brand": "Xiaomi",
+    "price": 699000,
+    "stock": 28,
+    "description": "Bộ sạc ô tô hai cổng có cáp USB-C sang USB-C đi kèm.",
+    "source": "https://www.mi.com/vn/product/xiaomi-67w-car-charger-usb-a-type-c/specs",
+    "photos": [
+      "https://i02.appmifile.com/95_item_vn/11/08/2025/6321737dbd7b01f69ab5096040d323ac.png?w=720&f=webp"
+    ],
+    "specs": { "ThongSoKhac": "Công suất: 67 W tối đa, Cổng: USB-A và USB-C, Nguồn vào: 12 V" },
+    "sale": 599000
+  },
+  {
+    "key": "xiaomi-120w-hypercharge-combo-type-a",
+    "name": "Củ sạc Xiaomi HyperCharge 120 W USB-A",
+    "category": "phu-kien",
+    "brand": "Xiaomi",
+    "price": 890000,
+    "stock": 20,
+    "description": "Bộ sạc HyperCharge cho thiết bị Xiaomi tương thích với công suất 120 W.",
+    "source": "https://www.mi.com/vn/product/xiaomi-120w-hypercharge-combo-type-a/specs",
+    "photos": [
+      "https://i02.appmifile.com/506_item_vn/03/11/2025/be94cf2b27e105e8e6dd54bd67e48059.png?w=720&f=webp"
+    ],
+    "specs": { "ThongSoKhac": "Công suất: 120 W tối đa, Cổng: USB-A" }
+  },
+  {
+    "key": "xiaomi-power-bank-20000",
+    "name": "Pin dự phòng Xiaomi 20.000 mAh 22,5 W",
+    "category": "phu-kien",
+    "brand": "Xiaomi",
+    "price": 790000,
+    "stock": 31,
+    "description": "Pin dự phòng dung lượng 20.000 mAh với cáp USB-C liền thân.",
+    "source": "https://www.mi.com/vn/product/xiaomi-power-bank-20000/specs",
+    "photos": [
+      "https://i02.appmifile.com/710_operator_sg/09/04/2025/c3d08005cf444ac74aacf20094390b50.jpg?w=720&f=webp"
+    ],
+    "specs": { "Pin": "20.000 mAh", "ThongSoKhac": "Công suất: 22,5 W, Cáp: USB-C tích hợp, Cổng: USB-C và USB-A" }
+  },
+  {
+    "key": "galaxy-tab-s10-fe",
+    "name": "Samsung Galaxy Tab S10 FE Wi-Fi",
+    "category": "tablet",
+    "brand": "Samsung",
+    "price": 13690000,
+    "stock": 14,
+    "description": "Máy tính bảng 10,9 inch hỗ trợ S Pen để ghi chú và vẽ.",
+    "source": "https://www.samsung.com/vn/tablets/galaxy-tab-s/galaxy-tab-s10-fe-silver-128gb-sm-x520nzsaxxv/",
+    "photos": [
+      "https://images.samsung.com/is/image/samsung/p6pim/vn/sm-x520nzsaxxv/gallery/vn-galaxy-tab-s10-fe-sm-x526-sm-x520nzsaxxv-thumb-545766273?wid=720&hei=720&fmt=png-alpha"
+    ],
+    "specs": { "Chip": "Exynos 1580", "Ram": "8GB", "Rom": "128GB", "ManHinh": "10,9 inch LCD 90 Hz", "Camera": "13MP", "Pin": "8.000 mAh", "ThongSoKhac": "Bút: S Pen, Kháng nước: IP68" },
+    "sale": 11990000
+  },
+  {
+    "key": "xiaomi-pad-7",
+    "name": "Xiaomi Pad 7",
+    "category": "tablet",
+    "brand": "Xiaomi",
+    "price": 8990000,
+    "stock": 20,
+    "description": "Máy tính bảng tỉ lệ 3:2 phù hợp đọc tài liệu và ghi chú với bút tương thích.",
+    "source": "https://www.mi.com/vn/product/xiaomi-pad-7/specs",
+    "photos": [
+      "https://i02.appmifile.com/603_operator_sg/28/02/2025/3a1977bd13ab44d01273c6512fab01df.png?w=720&f=webp"
+    ],
+    "specs": { "Chip": "Snapdragon 7+ Gen 3", "Ram": "8GB", "Rom": "128GB", "ManHinh": "11,2 inch 3,2K 144 Hz", "Camera": "13MP", "Pin": "8.850 mAh", "ThongSoKhac": "Sạc: 45 W, Kết nối: Wi-Fi 6E" },
+    "sale": 7990000
+  },
+  {
+    "key": "xiaomi-pad-7-pro",
+    "name": "Xiaomi Pad 7 Pro",
+    "category": "tablet",
+    "brand": "Xiaomi",
+    "price": 10990000,
+    "stock": 11,
+    "description": "Phiên bản Pro có camera sau 50 MP và sạc nhanh 67 W.",
+    "source": "https://www.mi.com/vn/product/xiaomi-pad-7-pro/specs",
+    "photos": [
+      "https://i02.appmifile.com/149_operator_sg/19/02/2025/5f0e3fbf0973079fc48af2a82819c602.png?w=720&f=webp"
+    ],
+    "specs": { "Chip": "Snapdragon 8s Gen 3", "Ram": "8GB", "Rom": "128GB", "ManHinh": "11,2 inch 3,2K 144 Hz", "Camera": "50MP", "Pin": "8.850 mAh", "ThongSoKhac": "Sạc: 67 W, HDR: Dolby Vision" }
+  },
+  {
+    "key": "xiaomi-pad-8-pro",
+    "name": "Xiaomi Pad 8 Pro",
+    "category": "tablet",
+    "brand": "Xiaomi",
+    "price": 15990000,
+    "stock": 9,
+    "description": "Mẫu Pro dùng Snapdragon 8 Elite và hỗ trợ truyền dữ liệu qua USB 3.2 Gen 1.",
+    "source": "https://www.mi.com/vn/product/xiaomi-pad-8-pro/specs",
+    "photos": [
+      "https://i02.appmifile.com/578_item_vn/28/02/2026/655db25e71011bb24fa65d1b346a6d00.png?w=720&f=webp"
+    ],
+    "specs": { "Chip": "Snapdragon 8 Elite", "Ram": "8GB", "Rom": "256GB", "ManHinh": "11,2 inch 3,2K 144 Hz", "Camera": "50MP", "Pin": "9.200 mAh", "ThongSoKhac": "Sạc: 67 W, Âm thanh: Dolby Atmos" }
+  },
+  {
+    "key": "redmi-pad-2",
+    "name": "REDMI Pad 2",
+    "category": "tablet",
+    "brand": "Xiaomi",
+    "price": 4490000,
+    "stock": 39,
+    "description": "Máy tính bảng 11 inch cho học tập và đọc sách, có khe thẻ nhớ mở rộng.",
+    "source": "https://www.mi.com/vn/product/redmi-pad-2/specs",
+    "photos": [
+      "https://i02.appmifile.com/221_item_vn/03/07/2025/d248d3673ce76fb6d02ff6d947b695d9.png?w=720&f=webp"
+    ],
+    "specs": { "Chip": "MediaTek Helio G100-Ultra", "Ram": "4GB", "Rom": "128GB", "ManHinh": "11 inch 2,5K 90 Hz", "Camera": "8MP", "Pin": "9.000 mAh", "ThongSoKhac": "Sạc: 18 W, Thẻ nhớ: microSD" },
+    "sale": 3990000,
+    "variants": [
+      {"ram":"4GB","storage":"128GB","extra":0},
+      {"ram":"6GB","storage":"128GB","extra":500000},
+      {"ram":"8GB","storage":"256GB","extra":1100000}
+    ]
+  },
+  {
+    "key": "redmi-pad-2-pro",
+    "name": "REDMI Pad 2 Pro",
+    "category": "tablet",
+    "brand": "Xiaomi",
+    "price": 7190000,
+    "stock": 23,
+    "description": "Màn hình 12,1 inch tỉ lệ 16:10, hỗ trợ bàn phím và bút tương thích.",
+    "source": "https://www.mi.com/vn/product/redmi-pad-2-pro/specs",
+    "photos": [
+      "https://i02.appmifile.com/788_operator_sg/04/09/2025/e4cee5114cb66379c6b26a9419dffa75.png?w=720&f=webp"
+    ],
+    "specs": { "Chip": "Snapdragon 7s Gen 4", "Ram": "6GB", "Rom": "128GB", "ManHinh": "12,1 inch 2,5K 120 Hz", "Camera": "8MP", "Pin": "12.000 mAh", "ThongSoKhac": "Sạc: 33 W, Kết nối: Wi-Fi 6" }
+  },
+  {
+    "key": "poco-pad-m1",
+    "name": "POCO Pad M1",
+    "category": "tablet",
+    "brand": "Xiaomi",
+    "price": 7790000,
+    "stock": 16,
+    "description": "Máy tính bảng màn hình lớn có thể sạc ngược có dây cho thiết bị tương thích.",
+    "source": "https://www.mi.com/vn/product/poco-pad-m1/specs",
+    "photos": [
+      "https://i02.appmifile.com/264_item_vn/21/11/2025/092cfc99f4686828dc01992c1cff10ed.png?w=720&f=webp"
+    ],
+    "specs": { "Chip": "Snapdragon 7s Gen 4", "Ram": "8GB", "Rom": "256GB", "ManHinh": "12,1 inch 2,5K 120 Hz", "Camera": "8MP", "Pin": "12.000 mAh", "ThongSoKhac": "Sạc: 33 W, Kết nối: Wi-Fi 6" }
+  },
+  {
+    "key": "g733-rgb-wireless-headset",
+    "name": "Tai nghe Logitech G733 LIGHTSPEED",
+    "category": "tai-nghe",
+    "brand": "Logitech",
+    "price": 3490000,
+    "stock": 12,
+    "description": "Tai nghe over-ear không dây có mic định hướng và đèn LIGHTSYNC.",
+    "source": "https://www.logitechg.com/vi-vn/shop/p/g733-rgb-wireless-headset",
+    "photos": [
+      "https://resource.logitechg.com/c_fill,w_720,q_auto,f_auto,dpr_1.0/d_transparent.gif/content/dam/gaming/en/products/g733/gallery/g733-white-gallery-1.png",
+      "https://resource.logitechg.com/c_fill,w_720,q_auto,f_auto,dpr_1.0/d_transparent.gif/content/dam/gaming/en/products/g733/gallery/g733-white-gallery-2.png"
+    ],
+    "specs": { "Pin": "Tới 29 giờ khi tắt đèn", "ThongSoKhac": "Kết nối: LIGHTSPEED USB, Màng loa: 40 mm, Mic: Cardioid" },
+    "sale": 2990000
+  },
+  {
+    "key": "g535-wireless-headset",
+    "name": "Tai nghe Logitech G535 LIGHTSPEED",
+    "category": "tai-nghe",
+    "brand": "Logitech",
+    "price": 2490000,
+    "stock": 18,
+    "description": "Tai nghe chơi game không dây dùng đai treo và màng loa 40 mm.",
+    "source": "https://www.logitechg.com/vi-vn/shop/p/g535-wireless-headset",
+    "photos": [
+      "https://resource.logitechg.com/c_fill,w_720,q_auto,f_auto,dpr_1.0/d_transparent.gif/content/dam/gaming/en/products/g535-wireless/g535-wireless-gallery-1.png"
+    ],
+    "specs": { "Pin": "Tới 33 giờ", "ThongSoKhac": "Kết nối: LIGHTSPEED USB, Màng loa: 40 mm" }
+  },
+  {
+    "key": "galaxy-buds3-pro",
+    "name": "Samsung Galaxy Buds3 Pro",
+    "category": "tai-nghe",
+    "brand": "Samsung",
+    "price": 5490000,
+    "stock": 17,
+    "description": "Tai nghe in-ear có chống ồn chủ động. Hãng công bố tới 26 giờ kèm hộp khi bật ANC.",
+    "source": "https://www.samsung.com/vn/audio-sound/galaxy-buds/galaxy-buds3-pro-silver-sm-r630nzaaxxv/",
+    "photos": [
+      "https://images.samsung.com/is/image/samsung/p6pim/vn/2407/gallery/vn-galaxy-buds3-pro-r630-sm-r630nzaaxxv-542137348?wid=720&hei=720&fmt=png-alpha"
+    ],
+    "specs": { "Pin": "Tới 30 giờ kèm hộp khi tắt ANC", "ThongSoKhac": "Kết nối: Bluetooth 5.4, Chống ồn: ANC" },
+    "sale": 4490000
+  },
+  {
+    "key": "xiaomi-buds-5-pro",
+    "name": "Xiaomi Buds 5 Pro",
+    "category": "tai-nghe",
+    "brand": "Xiaomi",
+    "price": 4490000,
+    "stock": 15,
+    "description": "Tai nghe true wireless đi kèm hộp sạc USB-C và kết nối Bluetooth 5.4.",
+    "source": "https://www.mi.com/vn/product/xiaomi-buds-5-pro/specs",
+    "photos": [
+      "https://i02.appmifile.com/400_operator_sg/24/02/2025/9e22fbeef27ff64f3750d7dc90049f7b.png?w=720&f=webp",
+      "https://i02.appmifile.com/333_operator_sg/24/02/2025/3a011112dfad7d444ac0f9ed5042a396.png?w=720&f=webp"
+    ],
+    "specs": { "Pin": "53 mAh mỗi tai, hộp 570 mAh", "ThongSoKhac": "Kết nối: Bluetooth 5.4, Cổng: USB-C" },
+    "sale": 3990000
+  },
+  {
+    "key": "redmi-buds-6-active",
+    "name": "REDMI Buds 6 Active",
+    "category": "tai-nghe",
+    "brand": "Xiaomi",
+    "price": 690000,
+    "stock": 38,
+    "description": "Tai nghe nhẹ 4 g mỗi bên, hộp sạc cho tổng thời lượng công bố tới 30 giờ.",
+    "source": "https://www.mi.com/vn/product/redmi-buds-6-active/specs",
+    "photos": [
+      "https://i02.appmifile.com/472_item_vn/09/04/2025/313118ecc242f98fec7a1f8922b4e5df.png?w=720&f=webp"
+    ],
+    "specs": { "Pin": "Tới 30 giờ kèm hộp", "ThongSoKhac": "Kết nối: Bluetooth 5.4, Trọng lượng: 4 g mỗi tai" }
+  },
+  {
+    "key": "redmi-buds-6-pro",
+    "name": "REDMI Buds 6 Pro",
+    "category": "tai-nghe",
+    "brand": "Xiaomi",
+    "price": 1890000,
+    "stock": 22,
+    "description": "Tai nghe in-ear có nút tai silicon, hộp sạc nhỏ và kết nối Bluetooth.",
+    "source": "https://www.mi.com/vn/product/redmi-buds-6-pro/specs",
+    "photos": [
+      "https://i02.appmifile.com/5_item_vn/09/04/2025/0ec4ab3eff6cd065b1a3e3a602800fe0.png?w=720&f=webp"
+    ],
+    "specs": { "Pin": "54 mAh mỗi tai, hộp 480 mAh", "ThongSoKhac": "Kết nối: Bluetooth 5.3, Cổng: USB-C" }
+  },
+  {
+    "key": "redmi-buds-6-play",
+    "name": "REDMI Buds 6 Play",
+    "category": "tai-nghe",
+    "brand": "Xiaomi",
+    "price": 490000,
+    "stock": 46,
+    "description": "Tai nghe gọn nhẹ dành cho cuộc gọi và nghe nhạc hằng ngày.",
+    "source": "https://www.mi.com/vn/product/redmi-buds-6-play/specs",
+    "photos": [
+      "https://i02.appmifile.com/651_item_vn/24/04/2025/d5f0b8d08290433d8005b106004fafa4.png?w=720&f=webp"
+    ],
+    "specs": { "Pin": "Tới 7,5 giờ mỗi lần sạc", "ThongSoKhac": "Dải tần: 20 Hz–20 kHz, Trọng lượng: 3,6 g mỗi tai" },
+    "sale": 390000
+  },
+  {
+    "key": "redmi-buds-8-lite",
+    "name": "REDMI Buds 8 Lite",
+    "category": "tai-nghe",
+    "brand": "Xiaomi",
+    "price": 890000,
+    "stock": 28,
+    "description": "Mẫu in-ear nhỏ gọn đi kèm hộp sạc 475 mAh.",
+    "source": "https://www.mi.com/vn/product/redmi-buds-8-lite/specs",
+    "photos": [
+      "https://i02.appmifile.com/951_operator_sg/12/12/2025/f563247cf2c03d67b540834dadb6c07c.jpg?w=720&f=webp"
+    ],
+    "specs": { "Pin": "Tới 8 giờ mỗi lần sạc", "ThongSoKhac": "Dải tần: 20 Hz–20 kHz, Trọng lượng: 4,5 g mỗi tai" }
+  },
+  {
+    "key": "redmi-buds-8-active",
+    "name": "REDMI Buds 8 Active",
+    "category": "tai-nghe",
+    "brand": "Xiaomi",
+    "price": 690000,
+    "stock": 29,
+    "description": "Thiết kế nhẹ với thời lượng công bố tới 7 giờ cho mỗi lần sạc.",
+    "source": "https://www.mi.com/vn/product/redmi-buds-8-active/specs",
+    "photos": [
+      "https://i02.appmifile.com/803_operator_sg/02/02/2026/da0534adcc06b93800662f28209a6b7b.jpg?w=720&f=webp"
+    ],
+    "specs": { "Pin": "Tới 7 giờ mỗi lần sạc", "ThongSoKhac": "Dải tần: 20 Hz–20 kHz, Trọng lượng: 3,8 g mỗi tai" }
+  }
+]

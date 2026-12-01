@@ -105,6 +105,13 @@ public class ProductsController : Controller
         var scope = _db.Products.AsNoTracking();
         var need = ProductNeed.Find(filter.NhuCau);
         filter.NhuCau = need?.Key;
+        if (need is null || filter.CheDoNhuCau is not (ProductFilterViewModel.CheDoMocGia or ProductFilterViewModel.CheDoGhepBo))
+        {
+            filter.CheDoNhuCau = null;
+            filter.MonChinhId = null;
+            filter.MonKemId = null;
+        }
+        var needShopping = filter.CheDoNhuCau is not null && filter.CoNganSach;
         if (need is not null)
             scope = scope.Where(p => need.CategorySlugs.Contains(p.Category.Slug));
         if (filter.CategoryId.HasValue)
@@ -115,9 +122,11 @@ public class ProductsController : Controller
         if (!string.IsNullOrWhiteSpace(filter.Chip))
             query = query.Where(p => p.Specs != null && p.Specs.Chip == filter.Chip);
         if (!string.IsNullOrWhiteSpace(filter.Ram))
-            query = query.Where(p => p.Specs != null && p.Specs.Ram == filter.Ram);
+            query = query.Where(p => (p.Specs != null && p.Specs.Ram == filter.Ram)
+                || (needShopping && p.Variants.Any(v => v.Ram == filter.Ram)));
         if (!string.IsNullOrWhiteSpace(filter.DungLuong))
-            query = query.Where(p => p.Specs != null && p.Specs.Rom == filter.DungLuong);
+            query = query.Where(p => (p.Specs != null && p.Specs.Rom == filter.DungLuong)
+                || (needShopping && p.Variants.Any(v => v.Rom == filter.DungLuong)));
         // GiaTu/GiaDen KHONG loc o DB nua: loc tren GIA HIEU DUNG o memory
         // ben duoi (loc tren GiaBan se loai sai SP dang sale — vd Buds 5
         // GiaBan 1.190.000d nhung thuc tra 1.090.000d phai lot qua
@@ -143,9 +152,18 @@ public class ProductsController : Controller
                 NgayTao = p.NgayTao, LuotBan = p.LuotBan, LaNoiBat = p.LaNoiBat,
             }).ToListAsync();
             var gia = await _gia.TinhGiaDanhMucAsync(sanPham, now);
+            if (needShopping && need is not null)
+            {
+                var offers = await LoadNeedShoppingAsync(filter, need, gia, filter.GiaDen!.Value, now, cancellationToken);
+                gia = offers.ToDictionary(offer => offer.Product.Id, offer => offer.Price);
+                filter.BienTheNhuCau = offers.Where(offer => offer.Variant is not null)
+                    .ToDictionary(offer => offer.Product.Id, offer => offer.Variant!);
+            }
+
             var phuHop = sanPham.Where(p =>
-                (!filter.GiaTu.HasValue || gia[p.Id] >= filter.GiaTu.Value)
-                && (!filter.GiaDen.HasValue || gia[p.Id] <= filter.GiaDen.Value));
+                gia.TryGetValue(p.Id, out var price)
+                && (!filter.GiaTu.HasValue || price >= filter.GiaTu.Value)
+                && (!filter.GiaDen.HasValue || price <= filter.GiaDen.Value));
             var daXep = filter.SapXep switch
             {
                 "gia-tang" => phuHop.OrderBy(p => gia[p.Id]).ThenBy(p => p.Id),
@@ -183,8 +201,11 @@ public class ProductsController : Controller
             filter.GiaHieuDung = await _gia.TinhGiaDanhMucAsync(filter.KetQua, now);
 
         foreach (var p in filter.KetQua)
-            if (filter.GiaHieuDung[p.Id] != p.GiaBan)
-                p.GiaKhuyenMai = filter.GiaHieuDung[p.Id];
+        {
+            var giaCoBan = filter.GiaHieuDung[p.Id] - (filter.BienTheNhuCau.GetValueOrDefault(p.Id)?.GiaThem ?? 0m);
+            if (giaCoBan != p.GiaBan)
+                p.GiaKhuyenMai = giaCoBan;
+        }
 
         var categories = _db.Categories.AsNoTracking();
         if (need is not null)
@@ -200,10 +221,18 @@ public class ProductsController : Controller
         filter.ThuongHieu = await brands.OrderBy(b => b.Ten).ToListAsync();
         filter.Chips = await specs
             .Where(s => s.Chip != null).Select(s => s.Chip!).Distinct().OrderBy(c => c).ToListAsync();
-        filter.Rams = await specs
-            .Where(s => s.Ram != null).Select(s => s.Ram!).Distinct().OrderBy(c => c).ToListAsync();
-        filter.DungLuongs = await specs
-            .Where(s => s.Rom != null).Select(s => s.Rom!).Distinct().OrderBy(c => c).ToListAsync();
+        var rams = specs.Select(s => s.Ram);
+        var storage = specs.Select(s => s.Rom);
+        if (needShopping)
+        {
+            var variants = _db.ProductVariants.AsNoTracking().Where(v => scope.Any(p => p.Id == v.ProductId));
+            rams = rams.Union(variants.Select(v => v.Ram));
+            storage = storage.Union(variants.Select(v => v.Rom));
+        }
+        filter.Rams = await rams.Where(value => value != null && value != "")
+            .Select(value => value!).Distinct().OrderBy(value => value).ToListAsync();
+        filter.DungLuongs = await storage.Where(value => value != null && value != "")
+            .Select(value => value!).Distinct().OrderBy(value => value).ToListAsync();
 
         var comparisonCategoryId = filter.CategoryId
             ?? (need is not null && filter.DanhMuc.Count == 1 ? filter.DanhMuc[0].Id : (int?)null);
@@ -220,6 +249,36 @@ public class ProductsController : Controller
                 : available.Select(p => p.CategoryId).Distinct().Count();
         }
         return View(filter);
+    }
+
+    private async Task<List<CompareColumn>> LoadNeedShoppingAsync(ProductFilterViewModel filter, ProductNeed need,
+        Dictionary<int, decimal> prices, decimal budget, DateTime now, CancellationToken cancellationToken)
+    {
+        var ids = prices.Keys.ToArray();
+        var includeAccessories = filter.CheDoNhuCau == ProductFilterViewModel.CheDoGhepBo;
+        var accessorySlug = need.Accessory.Slug;
+        var candidates = await _db.Products.AsNoTracking().AsSplitQuery()
+            .Where(p => ids.Contains(p.Id) || (includeAccessories && p.TonKho > 0 && p.Category.Slug == accessorySlug))
+            .Include(p => p.Category).Include(p => p.Specs).Include(p => p.Variants).Include(p => p.Images)
+            .ToListAsync(cancellationToken);
+        var main = NeedShopping.Offers(candidates.Where(p => prices.ContainsKey(p.Id)), prices,
+            filter.GiaTu, filter.Ram, filter.DungLuong);
+        var inStock = main.Where(offer => offer.Product.TonKho > 0).ToList();
+
+        if (!includeAccessories)
+        {
+            filter.MocGia = NeedShopping.PriceStep(inStock, budget, need);
+            return main;
+        }
+
+        var accessories = candidates.Where(p => p.Category.Slug == accessorySlug).ToList();
+        var accessoryPrices = await _gia.TinhGiaDanhMucAsync(accessories, now);
+        var bundle = NeedShopping.Bundle(inStock, NeedShopping.Offers(accessories, accessoryPrices),
+            budget, filter.MonChinhId, filter.MonKemId);
+        filter.GhepBo = bundle;
+        filter.MonChinhId = bundle.Main?.Product.Id;
+        filter.MonKemId = bundle.Accessory?.Product.Id;
+        return main;
     }
 
     private static void CapNhatTrang(ProductFilterViewModel filter, int tongSo)

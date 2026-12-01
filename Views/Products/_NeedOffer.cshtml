@@ -1,0 +1,23 @@
+@model TechZone.Models.CompareColumn
+@using System.Globalization
+@{
+    var vi = CultureInfo.GetCultureInfo("vi-VN");
+    var need = (string?)ViewData["NeedShoppingKey"];
+}
+
+<div class="need-shop-product">
+    <div class="need-shop-photo">
+        <img src="@Model.Product.AnhDaiDien" alt="" width="168" height="128" />
+    </div>
+    <div>
+        <h3>
+            <a asp-action="Details" asp-route-id="@Model.Product.Id" asp-route-NhuCau="@need"
+               asp-route-variantId="@Model.Variant?.Id">@Model.Product.Ten</a>
+        </h3>
+        @if (Model.Variant is not null)
+        {
+            <p class="text-muted need-shop-variant">@Model.Variant.TenBienThe</p>
+        }
+        <span class="price-tag"><strong class="price-amount">@Model.Price.ToString("N0", vi)đ</strong></span>
+    </div>
+</div>

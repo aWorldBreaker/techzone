@@ -2,19 +2,23 @@
 @using System.Globalization
 @using TechZone.Services
 @{
+    var variant = (ViewData["ProductCardVariants"] as IReadOnlyDictionary<int, ProductVariant>)?.GetValueOrDefault(Model.Id);
+    var giaThem = variant?.GiaThem ?? 0m;
+    var giaNiemYet = Model.Gia + giaThem;
     var giaBan = ViewData["ProductCardPrices"] is Dictionary<int, decimal> prices
-        ? prices.GetValueOrDefault(Model.Id, Model.GiaBan) : Model.GiaBan;
-    var giam = giaBan < Model.Gia && Model.Gia > 0
-        ? (int)Math.Round((1 - giaBan / Model.Gia) * 100)
+        ? prices.GetValueOrDefault(Model.Id, Model.GiaBan + giaThem) : Model.GiaBan + giaThem;
+    var giam = giaBan < giaNiemYet && giaNiemYet > 0
+        ? (int)Math.Round((1 - giaBan / giaNiemYet) * 100)
         : 0;
     var need = ViewData["ProductCardNeed"] as ProductNeed;
-    var specs = need?.SpecsFor(Model) ?? Model.SpecsNgan;
+    var specs = need?.SpecsFor(Model, variant) ?? Model.SpecsNgan;
     var compareReturnUrl = ViewData["CompareReturnUrl"] as string;
     var compared = ViewData["CompareProductIds"] is IReadOnlySet<int> compareIds
         ? compareIds.Contains(Model.Id) : CompareSelection.Read(Context.Session).Any(p => p.ProductId == Model.Id);
 }
 <article class="product-card">
-    <a asp-controller="Products" asp-action="Details" asp-route-id="@Model.Id" asp-route-NhuCau="@need?.Key" class="product-image">
+    <a asp-controller="Products" asp-action="Details" asp-route-id="@Model.Id" asp-route-NhuCau="@need?.Key"
+       asp-route-variantId="@variant?.Id" class="product-image">
         <img src="@Model.AnhDaiDien" alt="@Model.Ten" loading="lazy" />
         @if (giam > 0)
         {
@@ -22,12 +26,13 @@
         }
     </a>
     <div class="product-info">
-        <h3><a asp-controller="Products" asp-action="Details" asp-route-id="@Model.Id" asp-route-NhuCau="@need?.Key">@Model.Ten</a></h3>
+        <h3><a asp-controller="Products" asp-action="Details" asp-route-id="@Model.Id" asp-route-NhuCau="@need?.Key"
+               asp-route-variantId="@variant?.Id">@Model.Ten</a></h3>
         <p class="product-price price-tag">
             <strong class="price-amount">@giaBan.ToString("N0")đ</strong>
-            @if (giaBan < Model.Gia)
+            @if (giaBan < giaNiemYet)
             {
-                <s>@Model.Gia.ToString("N0")đ</s>
+                <s>@giaNiemYet.ToString("N0")đ</s>
             }
         </p>
         <p class="product-stock">
@@ -67,10 +72,18 @@
             <form asp-controller="Cart" asp-action="Add" method="post">
                 <input type="hidden" name="productId" value="@Model.Id" />
                 <input type="hidden" name="soLuong" value="1" />
+                @if (variant is not null)
+                {
+                    <input type="hidden" name="variantId" value="@variant.Id" />
+                }
                 <button type="submit" class="btn btn-primary btn-block" @(Model.TonKho <= 0 ? "disabled" : "")>@(Model.TonKho <= 0 ? "Hết hàng" : "Thêm vào giỏ")</button>
             </form>
             <form asp-controller="Compare" asp-action="@(compared ? "Remove" : "Add")" asp-route-NhuCau="@need?.Key" method="post" class="compare-form">
                 <input type="hidden" name="productId" value="@Model.Id" />
+                @if (!compared && variant is not null)
+                {
+                    <input type="hidden" name="variantId" value="@variant.Id" />
+                }
                 @if (compareReturnUrl is not null)
                 {
                     <input type="hidden" name="returnUrl" value="@compareReturnUrl" />

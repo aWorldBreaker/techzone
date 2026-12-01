@@ -1,0 +1,198 @@
+@model TechZone.Models.ProductFilterViewModel
+@using System.Globalization
+@using Microsoft.AspNetCore.Mvc.ViewFeatures
+@{
+    var vi = CultureInfo.GetCultureInfo("vi-VN");
+    var need = ProductNeed.Find(Model.NhuCau)!;
+    var routes = (Dictionary<string, string>)ViewData["NeedShoppingRoute"]!;
+    var productData = new ViewDataDictionary(ViewData) { ["NeedShoppingKey"] = need.Key };
+    var modes = new[]
+    {
+        (ProductFilterViewModel.CheDoMocGia, "Thêm tiền được gì?"),
+        (ProductFilterViewModel.CheDoGhepBo, "Ghép bộ trong ngân sách"),
+    };
+    var budget = Model.GiaDen.GetValueOrDefault();
+    string Money(decimal amount) => amount.ToString("N0", vi) + "đ";
+    string Share(decimal amount, decimal total) => (amount / total * 100m).ToString("0.####", CultureInfo.InvariantCulture) + "%";
+}
+
+<section class="need-shop" id="chon-cach-mua" aria-label="Cách mua theo nhu cầu" tabindex="-1">
+    <div class="need-shop-toolbar">
+        <nav class="need-shop-modes" aria-label="Chọn cách mua">
+            @foreach (var (key, title) in modes)
+            {
+                var modeRoute = new Dictionary<string, string>(routes) { ["CheDoNhuCau"] = key };
+                var active = Model.CheDoNhuCau == key;
+                <a asp-action="Index" asp-fragment="chon-cach-mua" asp-all-route-data="modeRoute"
+                   class="btn @(active ? "btn-primary" : "btn-secondary")" aria-current="@(active ? "page" : null)">@title</a>
+            }
+        </nav>
+        @if (Model.CheDoNhuCau is not null)
+        {
+            <form asp-action="Index" asp-fragment="chon-cach-mua" method="get" asp-antiforgery="false" class="need-shop-budget">
+                @foreach (var (key, value) in routes.Where(entry => entry.Key != "GiaDen"))
+                {
+                    <input type="hidden" name="@key" value="@value" />
+                }
+                <label for="need-budget">Ngân sách tối đa (đ)</label>
+                <input id="need-budget" name="GiaDen" class="form-control" type="number" min="1" step="1" required
+                       value="@(Model.CoNganSach ? budget.ToString("0", CultureInfo.InvariantCulture) : null)"
+                       aria-describedby="@(!Model.CoNganSach ? "need-budget-help" : null)" />
+                <button class="btn btn-primary" type="submit">Áp dụng</button>
+            </form>
+        }
+    </div>
+
+    @if (Model.CheDoNhuCau is not null && !Model.CoNganSach)
+    {
+        <p class="need-shop-message" id="need-budget-help">Nhập ngân sách bằng đồng, lớn hơn 0, để xem gợi ý.</p>
+    }
+    else if (Model.MocGia is { } step)
+    {
+        <div class="need-shop-body">
+            @if (step.Next is { } next)
+            {
+                <dl class="need-shop-scale">
+                    <div><dt>Ngân sách của bạn</dt><dd>@Money(budget)</dd></div>
+                    <div><dt>Mốc giá kế tiếp</dt><dd>@Money(next.Price)</dd></div>
+                </dl>
+                <div class="need-shop-ruler" style="--need-budget-share: @Share(budget, next.Price)" aria-hidden="true">
+                    <div class="need-shop-track"><span class="need-track-primary"></span></div>
+                    <span class="need-ruler-marker need-ruler-budget"></span>
+                    <span class="need-ruler-marker need-ruler-next"></span>
+                </div>
+            }
+
+            @if (step.WithinBudget is not null || step.Next is not null)
+            {
+                <div class="need-shop-pair">
+                    <div class="need-shop-item">
+                        <p class="need-shop-role">Trong ngân sách</p>
+                        @if (step.WithinBudget is { } within)
+                        {
+                            <partial name="_NeedOffer" model="within" view-data="productData" />
+                        }
+                        else
+                        {
+                            <p class="text-muted">Chưa có sản phẩm còn hàng trong ngân sách với bộ lọc này.</p>
+                        }
+                    </div>
+                    <div class="need-shop-item">
+                        @if (step.Next is { } more)
+                        {
+                            <p class="need-shop-role need-shop-role-over">Vượt ngân sách @Money(more.Price - budget)</p>
+                            <partial name="_NeedOffer" model="more" view-data="productData" />
+                        }
+                        else
+                        {
+                            <p class="need-shop-role">Mốc giá kế tiếp</p>
+                            <p class="text-muted">Chưa có mẫu còn hàng ở mốc giá cao hơn trong cùng danh mục.</p>
+                        }
+                    </div>
+                </div>
+            }
+            else
+            {
+                <p class="need-shop-message">Chưa có sản phẩm còn hàng phù hợp với bộ lọc.</p>
+            }
+
+            @if (step.WithinBudget is { } baseline && step.Next is { } nextStep)
+            {
+                <div class="need-shop-differences">
+                    <p><strong>Chênh @Money(nextStep.Price - baseline.Price) giữa hai mẫu</strong></p>
+                    @if (step.Differences.Count > 0)
+                    {
+                        <ul aria-label="Thông số khác nhau">
+                            @foreach (var row in step.Differences)
+                            {
+                                <li><strong>@row.Label</strong> @row.Values[0] so với @row.Values[1]</li>
+                            }
+                        </ul>
+                    }
+                    else
+                    {
+                        <p>Chưa có khác biệt xác nhận được từ thông số của cả hai mẫu.</p>
+                    }
+                </div>
+            }
+            <div class="need-shop-actions">
+                <a href="#catalog-results">Xem danh mục</a>
+                @if (step.Next is { } target)
+                {
+                    var targetRoute = new Dictionary<string, string>(routes) { ["GiaDen"] = target.Price.ToString(CultureInfo.InvariantCulture) };
+                    <a asp-action="Index" asp-fragment="chon-cach-mua" asp-all-route-data="targetRoute"
+                       class="btn btn-secondary">Dùng mốc @Money(target.Price)</a>
+                }
+            </div>
+        </div>
+    }
+    else if (Model.GhepBo is { } bundle)
+    {
+        <div class="need-shop-body">
+            @if (bundle.Notice is { } notice)
+            {
+                <p class="alert alert-info" role="status">@notice</p>
+            }
+            @if (bundle.Main is { } main && bundle.Accessory is { } accessory)
+            {
+                var total = main.Price + accessory.Price;
+                var remaining = budget - total;
+                var items = new[]
+                {
+                    (Offer: main, Role: "Món chính", Field: "MonChinhId", Label: "Đổi món chính", Choices: bundle.MainChoices),
+                    (Offer: accessory, Role: need.Accessory.Role, Field: "MonKemId", Label: "Đổi món mua kèm", Choices: bundle.AccessoryChoices),
+                };
+                <dl class="need-shop-scale need-shop-allocation">
+                    <div><dt>Món chính</dt><dd>@Money(main.Price)</dd></div>
+                    <div><dt>Món mua kèm</dt><dd>@Money(accessory.Price)</dd></div>
+                    <div><dt>Còn lại</dt><dd>@Money(remaining)</dd></div>
+                </dl>
+                <div class="need-shop-track" aria-hidden="true">
+                    <span class="need-track-primary" style="inline-size: @Share(main.Price, budget)"></span>
+                    <span class="need-track-accessory" style="inline-size: @Share(accessory.Price, budget)"></span>
+                </div>
+                <div class="need-shop-pair">
+                    @foreach (var item in items)
+                    {
+                        <div class="need-shop-item">
+                            <p class="need-shop-role">@item.Role</p>
+                            <partial name="_NeedOffer" model="item.Offer" view-data="productData" />
+                            @if (item.Choices.Count > 1)
+                            {
+                                <form asp-action="Index" asp-fragment="chon-cach-mua" method="get" asp-antiforgery="false" class="need-shop-swap">
+                                    @foreach (var (key, value) in routes.Where(entry => entry.Key != item.Field))
+                                    {
+                                        <input type="hidden" name="@key" value="@value" />
+                                    }
+                                    <label class="form-group" for="@item.Field">
+                                        @item.Label
+                                        <select id="@item.Field" name="@item.Field" class="form-control">
+                                            @foreach (var option in item.Choices)
+                                            {
+                                                <option value="@option.Product.Id" selected="@(option.Product.Id == item.Offer.Product.Id)">@option.Product.Ten (@Money(option.Price))</option>
+                                            }
+                                        </select>
+                                    </label>
+                                    <button type="submit" class="btn btn-secondary" aria-label="@item.Label">Đổi</button>
+                                </form>
+                            }
+                            else
+                            {
+                                <p class="need-shop-only text-muted">Đây là lựa chọn duy nhất vừa với phần ngân sách còn lại.</p>
+                            }
+                        </div>
+                    }
+                </div>
+                <div class="need-shop-actions">
+                    <p class="need-shop-total">Tạm tính hai món <span class="price-tag"><strong class="price-amount">@Money(total)</strong></span></p>
+                    <a href="#catalog-results">Xem danh mục</a>
+                </div>
+            }
+            else if (bundle.Shortfall is { } shortfall)
+            {
+                <p class="need-shop-message">Cần thêm <strong>@Money(shortfall)</strong> để ghép cặp rẻ nhất còn hàng.</p>
+                <a href="#need-budget">Sửa ngân sách</a>
+            }
+        </div>
+    }
+</section>

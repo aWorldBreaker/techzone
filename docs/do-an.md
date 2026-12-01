@@ -17,12 +17,15 @@ $tzLoadDb = Join-Path $tzDemoDir 'load.db'
 
 dotnet run --project TechZone.Tests.Runner -c Release -- do-an seed $tzDemoDb demo
 dotnet run --project TechZone.Tests.Runner -c Release -- do-an seed $tzLoadDb load
+node scripts/import-demo-catalog.mjs $tzDemoDb
 
 $env:ConnectionStrings__DefaultConnection = "Data Source=$tzDemoDb"
 dotnet run --project TechZone.csproj -c Release --no-launch-profile --urls http://127.0.0.1:5881
 ```
 
 Tài khoản mặc định là `khach@techzone.vn` và `admin@techzone.vn`. Có thể đặt `DemoAccounts__CustomerEmail` và `DemoAccounts__AdminEmail` trước khi tạo dữ liệu. Dùng cùng cấu hình tài khoản khi khởi động app.
+
+Lệnh `import-demo-catalog.mjs` dùng Node.js 24 để mở rộng danh mục demo. Lần đầu lệnh tải ảnh từ CDN của hãng vào `wwwroot/images/catalog-demo/`. Có thể chạy lại trên cùng file SQLite. Mỗi mẫu có đường dẫn tới nguồn thông số trong [danh mục crawl](../scripts/demo-catalog.json). Giá và tồn kho dùng để trình diễn. Ảnh hãng được lưu cục bộ cho bản demo.
 
 Danh mục **Nghe nhạc** có thêm Sony WH-CH720N. Tồn kho là dữ liệu demo. Ảnh sản phẩm lấy từ [Sony Store Việt Nam](https://partners.sony.com.vn/products/wh-ch720n) và thông số pin lấy từ [Sony Support](https://www.sony.com.vn/electronics/support/wireless-headphones-bluetooth-headphones/wh-ch720n/specifications).
 

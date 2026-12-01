@@ -14,6 +14,15 @@ public class ProductFilterViewModel
     public decimal? GiaTu { get; set; }
     public decimal? GiaDen { get; set; }
     public string? TuKhoa { get; set; }
+    public const string CheDoMocGia = "moc-gia";
+    public const string CheDoGhepBo = "ghep-bo";
+    public string? CheDoNhuCau { get; set; }
+    public int? MonChinhId { get; set; }
+    public int? MonKemId { get; set; }
+    public bool CoNganSach => GiaDen is > 0 && decimal.Truncate(GiaDen.Value) == GiaDen.Value;
+    public NeedPriceStep? MocGia { get; internal set; }
+    public NeedBundle? GhepBo { get; internal set; }
+    public IReadOnlyDictionary<int, ProductVariant> BienTheNhuCau { get; internal set; } = new Dictionary<int, ProductVariant>();
 
     /// <summary>mac-dinh | gia-tang | gia-giam | ban-chay | moi-nhat</summary>
     public string SapXep { get; set; } = "mac-dinh";

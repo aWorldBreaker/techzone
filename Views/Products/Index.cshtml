@@ -32,7 +32,15 @@
         ("DungLuong", "Dung lượng", Model.DungLuong, new SelectList(Model.DungLuongs, Model.DungLuong))
     };
     var filters = boLoc.ToDictionary(filter => filter.Key, filter => filter.Value.Value);
+    var shoppingState = new Dictionary<string, string>();
+    if (Model.CheDoNhuCau is { } mode) shoppingState.Add("CheDoNhuCau", mode);
+    if (Model.MonChinhId is { } mainId) shoppingState.Add("MonChinhId", mainId.ToString());
+    if (Model.MonKemId is { } accessoryId) shoppingState.Add("MonKemId", accessoryId.ToString());
+    foreach (var entry in shoppingState) filters.Add(entry.Key, entry.Value);
+    var clearRoute = new Dictionary<string, string>(shoppingState);
+    if (need is not null) clearRoute["NhuCau"] = need.Key;
     filters["SapXep"] = Model.SapXep;
+    Dictionary<string, string> PageRoute(int page) => new(filters) { ["Trang"] = page.ToString() };
     var ungioiHan = filters.Where(filter => filter.Key is not ("GiaTu" or "GiaDen"))
         .ToDictionary(filter => filter.Key, filter => filter.Value);
     var resultRoute = new Dictionary<string, string>(filters);
@@ -47,6 +55,7 @@
     {
         ["ProductCardPrices"] = Model.GiaHieuDung,
         ["ProductCardNeed"] = need,
+        ["ProductCardVariants"] = Model.BienTheNhuCau,
         ["CompareReturnUrl"] = catalogUrl
     };
 }
@@ -81,6 +90,12 @@
         }
     </nav>
 </header>
+
+@if (need is not null)
+{
+    var shoppingData = new ViewDataDictionary(ViewData) { ["NeedShoppingRoute"] = filters };
+    <partial name="_NeedShopping" model="Model" view-data="shoppingData" />
+}
 
 <details id="tu-van-ai" class="catalog-advice" open="@adviceOpen">
     <summary>Tư vấn theo nhu cầu</summary>
@@ -122,8 +137,9 @@
     <div class="chip-row" role="group" aria-label="Bộ lọc đang áp dụng">
         @foreach (var (key, filter) in boLoc)
         {
-            var route = boLoc.Where(f => f.Key != key).ToDictionary(f => f.Key, f => f.Value.Value);
-            route["SapXep"] = Model.SapXep;
+            var route = new Dictionary<string, string>(key == "NhuCau"
+                ? filters.Where(entry => !shoppingState.ContainsKey(entry.Key)) : filters);
+            route.Remove(key);
             <a asp-action="Index" asp-all-route-data="route" class="chip" aria-label="Gỡ bộ lọc @filter.Label">@filter.Label <span aria-hidden="true">×</span></a>
         }
     </div>
@@ -135,6 +151,10 @@
         @if (need is not null)
         {
             <input type="hidden" name="NhuCau" value="@need.Key" />
+        }
+        @foreach (var (key, value) in shoppingState)
+        {
+            <input type="hidden" name="@key" value="@value" />
         }
         <div class="form-group">
             <label for="CategoryId">Danh mục</label>
@@ -197,7 +217,7 @@
         <input id="TuKhoa" name="TuKhoa" type="hidden" value="@Model.TuKhoa" />
         <div class="filter-actions">
             <button type="submit" class="btn btn-primary">Lọc</button>
-            <a asp-action="Index" asp-route-NhuCau="@need?.Key" class="btn btn-secondary">Xóa lọc</a>
+            <a asp-action="Index" asp-all-route-data="clearRoute" class="btn btn-secondary">Xóa lọc</a>
         </div>
     </form>
 
@@ -244,18 +264,7 @@
         {
             <p class="alert alert-info" role="status">
                 Trang @Model.TrangYeuCau không tồn tại, đang hiển thị trang cuối (@Model.TongTrang/@Model.TongTrang).
-                <a asp-action="Index"
-                   asp-route-Trang="@Model.TongTrang"
-                   asp-route-CategoryId="@Model.CategoryId"
-                   asp-route-BrandId="@Model.BrandId"
-                   asp-route-Chip="@Model.Chip"
-                   asp-route-Ram="@Model.Ram"
-                   asp-route-DungLuong="@Model.DungLuong"
-                   asp-route-GiaTu="@Model.GiaTu"
-                   asp-route-NhuCau="@Model.NhuCau"
-                   asp-route-GiaDen="@Model.GiaDen"
-                   asp-route-SapXep="@Model.SapXep"
-                   asp-route-TuKhoa="@Model.TuKhoa">Về trang cuối</a>
+                <a asp-action="Index" asp-all-route-data="PageRoute(Model.TongTrang)">Về trang cuối</a>
             </p>
         }
         <div class="product-grid">
@@ -285,18 +294,7 @@
             <nav class="choice-row mt" aria-label="Phân trang">
                 @if (trangNav > 1)
                 {
-                    <a class="chip" asp-action="Index"
-                       asp-route-Trang="@(trangNav - 1)"
-                       asp-route-CategoryId="@Model.CategoryId"
-                       asp-route-BrandId="@Model.BrandId"
-                       asp-route-Chip="@Model.Chip"
-                       asp-route-Ram="@Model.Ram"
-                       asp-route-DungLuong="@Model.DungLuong"
-                       asp-route-GiaTu="@Model.GiaTu"
-                       asp-route-NhuCau="@Model.NhuCau"
-                       asp-route-GiaDen="@Model.GiaDen"
-                       asp-route-SapXep="@Model.SapXep"
-                       asp-route-TuKhoa="@Model.TuKhoa">‹ Trước</a>
+                    <a class="chip" asp-action="Index" asp-all-route-data="PageRoute(trangNav - 1)">‹ Trước</a>
                 }
                 else
                 {
@@ -310,32 +308,11 @@
                         <span class="pagination-ellipsis" aria-hidden="true">…</span>
                     }
                     <a class="chip @(soTrang == trangNav ? "chip-active" : "")" aria-current="@(soTrang == trangNav ? "page" : null)" asp-action="Index"
-                       asp-route-Trang="@soTrang"
-                       asp-route-CategoryId="@Model.CategoryId"
-                       asp-route-BrandId="@Model.BrandId"
-                       asp-route-Chip="@Model.Chip"
-                       asp-route-Ram="@Model.Ram"
-                       asp-route-DungLuong="@Model.DungLuong"
-                       asp-route-GiaTu="@Model.GiaTu"
-                       asp-route-NhuCau="@Model.NhuCau"
-                       asp-route-GiaDen="@Model.GiaDen"
-                       asp-route-SapXep="@Model.SapXep"
-                       asp-route-TuKhoa="@Model.TuKhoa">@soTrang</a>
+                       asp-all-route-data="PageRoute(soTrang)">@soTrang</a>
                 }
                 @if (trangNav < Model.TongTrang)
                 {
-                    <a class="chip" asp-action="Index"
-                       asp-route-Trang="@(trangNav + 1)"
-                       asp-route-CategoryId="@Model.CategoryId"
-                       asp-route-BrandId="@Model.BrandId"
-                       asp-route-Chip="@Model.Chip"
-                       asp-route-Ram="@Model.Ram"
-                       asp-route-DungLuong="@Model.DungLuong"
-                       asp-route-GiaTu="@Model.GiaTu"
-                       asp-route-NhuCau="@Model.NhuCau"
-                       asp-route-GiaDen="@Model.GiaDen"
-                       asp-route-SapXep="@Model.SapXep"
-                       asp-route-TuKhoa="@Model.TuKhoa">Sau ›</a>
+                    <a class="chip" asp-action="Index" asp-all-route-data="PageRoute(trangNav + 1)">Sau ›</a>
                 }
                 else
                 {

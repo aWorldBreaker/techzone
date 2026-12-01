@@ -626,6 +626,181 @@ public class ProductsSortTests
         }
     }
 
+    [Fact]
+    public async Task MocGia_DungGiaFlashVaBienThe_TimNgoaiPhanTrangVaCungDanhMuc()
+    {
+        var db = TempDbPath();
+        try
+        {
+            using var services = BuildServices(db);
+            var (_, _, brandId, _) = await SeedCatBrandAsync(services);
+            using var scope = services.CreateScope();
+            var ctx = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            var laptop = new Category { Ten = "Laptop", Slug = "laptop" };
+            var tablet = new Category { Ten = "Tablet", Slug = "tablet" };
+            ctx.Categories.AddRange(laptop, tablet);
+            await ctx.SaveChangesAsync();
+
+            var cheap = Enumerable.Range(100, ProductFilterViewModel.SoMoiTrang).Select(id => new Product
+            {
+                Id = id, Ten = $"Laptop {id}", CategoryId = laptop.Id, BrandId = brandId, Gia = 6_000_000, TonKho = 1
+            });
+            await SeedProductsAsync(services, cheap.Concat(new[]
+            {
+                new Product { Id = 201, Ten = "Laptop có Flash Sale", CategoryId = laptop.Id, BrandId = brandId,
+                    Gia = 12_000_000, TonKho = 1, Specs = new ProductSpecs { Ram = "8GB", Rom = "512GB" },
+                    Variants = [new ProductVariant { Id = 301, TenBienThe = "RAM 8GB", Ram = "8GB", GiaThem = 500_000 }] },
+                new Product { Id = 202, Ten = "Laptop mốc tiếp theo", CategoryId = laptop.Id, BrandId = brandId,
+                    Gia = 9_750_000, TonKho = 1, Specs = new ProductSpecs { Ram = "16GB", Rom = "1TB" },
+                    Variants = [new ProductVariant { Id = 302, TenBienThe = "RAM 16GB", Ram = "16GB", Rom = "1TB", GiaThem = 300_000 }] },
+                new Product { Id = 203, Ten = "Laptop hết hàng", CategoryId = laptop.Id, BrandId = brandId, Gia = 8_300_000 },
+                new Product { Id = 204, Ten = "Tablet mốc khác", CategoryId = tablet.Id, BrandId = brandId, Gia = 8_200_000, TonKho = 1 }
+            }));
+            var now = DateTime.Now;
+            await SeedFlashAsync(services, new FlashSale { ProductId = 201, GiaSale = 7_250_000, GioiHanSL = 1,
+                BatDau = now.AddMinutes(-2), KetThuc = now.AddMinutes(2) });
+
+            Task<ProductFilterViewModel> ViewStep() => GoiIndexModelAsync(services, new ProductFilterViewModel
+            {
+                NhuCau = "lam-viec", GiaDen = 8_000_000, SapXep = "gia-tang",
+                CheDoNhuCau = ProductFilterViewModel.CheDoMocGia
+            });
+            var result = await ViewStep();
+            var step = Assert.IsType<NeedPriceStep>(result.MocGia);
+            var within = Assert.IsType<CompareColumn>(step.WithinBudget);
+            var next = Assert.IsType<CompareColumn>(step.Next);
+            Assert.DoesNotContain(result.KetQua, p => p.Id == 201);
+            Assert.Equal(301, within.Variant?.Id);
+            Assert.Equal(7_750_000m, within.Price);
+            Assert.Equal(202, next.Product.Id);
+            Assert.Equal(10_050_000m, next.Price);
+            var difference = Assert.Single(step.Differences);
+            Assert.Equal("RAM", difference.Label);
+            Assert.Equal(new[] { "8GB", "16GB" }, difference.Values);
+
+            var sale = await ctx.FlashSales.SingleAsync();
+            sale.DaBan = sale.GioiHanSL;
+            await ctx.SaveChangesAsync();
+            var afterQuota = Assert.IsType<NeedPriceStep>((await ViewStep()).MocGia);
+            Assert.Equal(6_000_000m, afterQuota.WithinBudget?.Price);
+            Assert.Equal(202, afterQuota.Next?.Product.Id);
+        }
+        finally
+        {
+            DeleteDb(db);
+        }
+    }
+
+    [Fact]
+    public async Task GhepBo_DoiTungMonTrongTranVaKiemTraLaiLuaChonCu()
+    {
+        var db = TempDbPath();
+        try
+        {
+            using var services = BuildServices(db);
+            var (headphones, _, brandId, _) = await SeedCatBrandAsync(services);
+            using var scope = services.CreateScope();
+            var ctx = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            var phones = new Category { Ten = "Điện thoại", Slug = "dien-thoai" };
+            ctx.Categories.Add(phones);
+            await ctx.SaveChangesAsync();
+            await SeedProductsAsync(services, new[]
+            {
+                new Product { Id = 101, Ten = "Điện thoại A", CategoryId = phones.Id, BrandId = brandId, Gia = 7_500_000, TonKho = 1 },
+                new Product { Id = 102, Ten = "Điện thoại B", CategoryId = phones.Id, BrandId = brandId, Gia = 8_100_000, TonKho = 1 },
+                new Product { Id = 103, Ten = "Tai nghe A", CategoryId = headphones, BrandId = brandId, Gia = 900_000, TonKho = 1 },
+                new Product { Id = 104, Ten = "Tai nghe B", CategoryId = headphones, BrandId = brandId, Gia = 1_300_000, TonKho = 1 }
+            });
+
+            Task<ProductFilterViewModel> ViewBundle(decimal budget, int? main = null, int? extra = null) =>
+                GoiIndexModelAsync(services, new ProductFilterViewModel
+                {
+                    NhuCau = "chup-anh", GiaDen = budget, CheDoNhuCau = ProductFilterViewModel.CheDoGhepBo,
+                    MonChinhId = main, MonKemId = extra
+                });
+            var initial = await ViewBundle(9_000_000);
+            Assert.Equal(101, initial.MonChinhId);
+            Assert.Equal(103, initial.MonKemId);
+            Assert.Equal(new[] { 101, 102 }, initial.GhepBo!.MainChoices.Select(offer => offer.Product.Id));
+
+            var swapMain = await ViewBundle(9_000_000, 102, 103);
+            Assert.Equal(102, swapMain.MonChinhId);
+            Assert.Equal(103, Assert.Single(swapMain.GhepBo!.AccessoryChoices).Product.Id);
+            var swapAccessory = await ViewBundle(9_000_000, 101, 104);
+            Assert.Equal(104, swapAccessory.MonKemId);
+            Assert.Equal(101, Assert.Single(swapAccessory.GhepBo!.MainChoices).Product.Id);
+
+            var overBudget = await ViewBundle(9_000_000, 102, 104);
+            Assert.Equal(101, overBudget.MonChinhId);
+            Assert.Equal(103, overBudget.MonKemId);
+            Assert.NotNull(overBudget.GhepBo!.Notice);
+
+            var outOfStock = await ctx.Products.SingleAsync(p => p.Id == 103);
+            outOfStock.TonKho = 0;
+            await ctx.SaveChangesAsync();
+            var stale = await ViewBundle(9_000_000, 101, 103);
+            Assert.Equal(104, stale.MonKemId);
+            Assert.NotNull(stale.GhepBo!.Notice);
+            var shortfall = await ViewBundle(8_000_000);
+            Assert.Null(shortfall.MonChinhId);
+            Assert.Equal(800_000m, shortfall.GhepBo!.Shortfall);
+        }
+        finally
+        {
+            DeleteDb(db);
+        }
+    }
+
+    [Fact]
+    public async Task MuaTheoNhuCau_LocRamVaDungLuongTrenCungBienThe_TinhDungGia()
+    {
+        var db = TempDbPath();
+        try
+        {
+            using var services = BuildServices(db);
+            var (_, _, brandId, _) = await SeedCatBrandAsync(services);
+            using var scope = services.CreateScope();
+            var ctx = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            var tablet = new Category { Ten = "Tablet", Slug = "tablet" };
+            ctx.Categories.Add(tablet);
+            await ctx.SaveChangesAsync();
+            await SeedProductsAsync(services, new[]
+            {
+                new Product { Id = 101, Ten = "Tablet có phiên bản 12GB / 512GB", CategoryId = tablet.Id,
+                    BrandId = brandId, Gia = 10_000_000, TonKho = 1, Specs = new ProductSpecs { Ram = "8GB", Rom = "128GB" },
+                    Variants = [new ProductVariant { Id = 201, TenBienThe = "8GB / 128GB", Ram = "8GB", Rom = "128GB" },
+                        new ProductVariant { Id = 202, TenBienThe = "12GB / 512GB", Ram = "12GB", Rom = "512GB", GiaThem = 2_400_000 }] },
+                new Product { Id = 102, Ten = "Tablet có hai phiên bản khác cấu hình", CategoryId = tablet.Id,
+                    BrandId = brandId, Gia = 12_100_000, TonKho = 1, Specs = new ProductSpecs { Ram = "12GB", Rom = "512GB" },
+                    Variants = [new ProductVariant { Id = 203, TenBienThe = "12GB / 256GB", Ram = "12GB", Rom = "256GB" },
+                        new ProductVariant { Id = 204, TenBienThe = "8GB / 512GB", Ram = "8GB", Rom = "512GB" }] }
+            });
+
+            Task<ProductFilterViewModel> ViewStep(decimal budget) => GoiIndexModelAsync(services, new ProductFilterViewModel
+            {
+                NhuCau = "lam-viec", CheDoNhuCau = ProductFilterViewModel.CheDoMocGia,
+                Ram = "12GB", DungLuong = "512GB", GiaTu = 12_000_000, GiaDen = budget
+            });
+
+            var exactBudget = await ViewStep(12_400_000);
+            Assert.Equal(101, Assert.Single(exactBudget.KetQua).Id);
+            Assert.Equal(202, exactBudget.BienTheNhuCau[101].Id);
+            Assert.Equal(12_400_000m, exactBudget.GiaHieuDung[101]);
+            Assert.Equal(202, exactBudget.MocGia!.WithinBudget!.Variant!.Id);
+            Assert.Null(exactBudget.MocGia.Next);
+            Assert.Contains("256GB", exactBudget.DungLuongs);
+
+            var belowBudget = await ViewStep(12_399_999);
+            Assert.Empty(belowBudget.KetQua);
+            Assert.Null(belowBudget.MocGia!.WithinBudget);
+            Assert.Equal(12_400_000m, belowBudget.MocGia.Next?.Price);
+        }
+        finally
+        {
+            DeleteDb(db);
+        }
+    }
+
     // ================= Helpers =================
 
     private static ServiceProvider BuildServices(string dbPath)
